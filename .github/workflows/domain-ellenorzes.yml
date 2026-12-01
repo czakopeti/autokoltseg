@@ -37,6 +37,7 @@ jobs:
         run: |
           echo "== GET /api/visszajelzes"; curl -sS -m 20 -w "\n%{http_code}\n" https://autozom.hu/api/visszajelzes || true
           echo "== GET /api/meres (havi összesítő)"; curl -sS -m 20 -w "\n%{http_code}\n" https://autozom.hu/api/meres || true
+          ELOZO=$(date -u -d "$(date -u +%Y-%m-01) -1 month" +%Y-%m); echo "== GET /api/meres?honap=$ELOZO (előző hónap)"; curl -sS -m 20 -w "\n%{http_code}\n" "https://autozom.hu/api/meres?honap=$ELOZO" || true
           echo "== POST /api/meres ismeretlen eseménnyel (400 várható, nem ír semmit)"; curl -sS -m 20 -X POST -H 'origin: https://autozom.hu' -H 'content-type: application/json' -d '{"ut":"/","esemeny":"proba"}' -w "\n%{http_code}\n" https://autozom.hu/api/meres || true
           echo "== doboz a vétlen baleset oldalon"; curl -sS -m 20 https://autozom.hu/vetlen-baleset/ | grep -c data-visszajelzes || true
           echo "== idegen oldalról tiltva (403 várható)"; curl -sS -m 20 -o /dev/null -w "%{http_code}\n" -X POST -H 'origin: https://pelda.example' -H 'content-type: application/json' -d '{"ut":"/x/","ertek":"fel"}' https://autozom.hu/api/visszajelzes || true
