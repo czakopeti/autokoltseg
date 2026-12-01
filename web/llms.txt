@@ -24,7 +24,7 @@ Amit évente, havonta vagy egy-egy útnál fizetsz, és a határidők, amelyekre
 - [Autópálya-matrica](https://autozom.hu/autopalya-matrica-kalkulator/): éves, vármegyei, M1 regionális vagy alkalmi e-matrica, melyik a legolcsóbb, a 2026. és 2027. évi díjakkal
 - [Útiköltség](https://autozom.hu/utikoltseg-kalkulator/): mennyibe kerül egy út benzinnel, dízellel, LPG-vel vagy árammal, a NAV havi árával (legfrissebb: 2026. december); fejenkénti, havi és éves költség
 - [Gyorshajtási bírság](https://autozom.hu/gyorshajtas-birsag-kalkulator/): közigazgatási bírság (50 000–468 000 Ft) és pont a sebességkorlátból és a mért sebességből, a teljes bírságtábla
-- [Plug-in hibrid 2027](https://autozom.hu/plug-in-hibrid-2027/): gépjárműadó és cégautóadó a mentesség lejárta után, budapesti parkolás, a zöld rendszám cseréje (határidő: 2026. november 30.)
+- [Plug-in hibrid 2027](https://autozom.hu/plug-in-hibrid-2027/): gépjárműadó és cégautóadó a mentesség lejárta után, budapesti parkolás, a zöld rendszám cseréje
 - [Vétlen baleset](https://autozom.hu/vetlen-baleset/): mi jár a károkozó kötelező biztosításától (javítás, csereautó, értékcsökkenés), határidők, Pénzügyi Békéltető Testület
 - [Az autóm](https://autozom.hu/autom/): egy autó minden költsége egy lapon, és a határidők (műszaki, kötelező biztosítás, gépjárműadó) naptárfájlban
 
