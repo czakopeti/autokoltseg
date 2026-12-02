@@ -103,6 +103,19 @@ export function uzemanyagFeldolgoz(html, { kotelezo = ['benzin', 'dizel', 'lpg',
   return eredmeny;
 }
 
+/**
+ * A következő évi oldal decemberben már létezhet úgy, hogy még nincs rajta ár (üres vagy helyőrző oldal).
+ * Ilyenkor null: nem hiba, csak még nem jelent meg a januári ár. Az aktuális évnél ugyanez hiba marad.
+ */
+export function uzemanyagFeldolgozHaVan(html, { kovetkezoEv = false } = {}) {
+  try {
+    return uzemanyagFeldolgoz(html);
+  } catch (e) {
+    if (kovetkezoEv && /Nem található az üzemanyagár-táblázat|nincs egyetlen hónap sem/.test(e.message)) return null;
+    throw e;
+  }
+}
+
 /* ---------- Valorizált adótételek ---------- */
 
 const VAL = `${NAV}/ugyfeliranytu/adokulcsok_jarulekmertekek/valorizalt-adomertekek`;
@@ -134,15 +147,16 @@ export function regadoFeldolgoz(html, ev, elozo) {
   return ft;
 }
 
-/** Cégautóadó: az oldal címéből az év, a táblázatból 4×3 havi tétel. */
+/** Cégautóadó: az oldal címéből az év, a táblázatból 4×3 (2027-től, ha a 121–140 kW-os sáv is szerepel, 7×3) havi tétel. */
 export function cegautoadoFeldolgoz(html) {
   const t = szoveg(html);
   const evM = t.match(/Cégautóadó\s*(\d{4})\.\s*évre/i);
   if (!evM) throw new Error('A cégautóadó-oldalon nem találom az évet.');
+  const sorok = /121\s*[–-]\s*140/.test(t) ? 7 : 4;
   const szamok = [...t.matchAll(/(\d{2,3}\s\d{3})\s*Ft/g)].map((x) => Number(x[1].replace(/\s/g, '')));
-  if (szamok.length < 12) throw new Error(`Csak ${szamok.length} cégautóadó-tételt találtam, 12 kellene.`);
-  const s = szamok.slice(0, 12);
-  return { ev: Number(evM[1]), tabla: [s.slice(0, 3), s.slice(3, 6), s.slice(6, 9), s.slice(9, 12)] };
+  if (szamok.length < sorok * 3) throw new Error(`Csak ${szamok.length} cégautóadó-tételt találtam, ${sorok * 3} kellene.`);
+  const s = szamok.slice(0, sorok * 3);
+  return { ev: Number(evM[1]), tabla: Array.from({ length: sorok }, (_, i) => s.slice(i * 3, i * 3 + 3)) };
 }
 
 /** Teszthez: a NAV helyett a tesztek/minta fájljait adja vissza (FRISSITO_MINTA=1). */

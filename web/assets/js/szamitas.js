@@ -180,6 +180,7 @@ export function atiras(adat, b) {
     // A behozott autó első hazai forgalomba helyezésének hatósági díjai
     if (o.szarmazasellenorzes) tetelek.push({ nev: 'Származásellenőrzés', ft: o.szarmazasellenorzes, kulcs: 'szarmazas' });
     if (o.rendszamtabla_par) tetelek.push({ nev: 'Rendszámtábla (1 pár)', ft: o.rendszamtabla_par, kulcs: 'rendszam' });
+    if (o.forgalomba_helyezes_elotti_vizsgalat) tetelek.push({ nev: 'Forgalomba helyezés előtti műszaki vizsgálat', ft: o.forgalomba_helyezes_elotti_vizsgalat, kulcs: 'vizsga' });
   }
   tetelek.push({ nev: 'Forgalmi engedély', ft: o.forgalmi_engedely, kulcs: 'forgalmi' });
   tetelek.push({ nev: 'Törzskönyv', ft: o.torzskonyv, kulcs: 'torzskonyv' });
@@ -366,7 +367,17 @@ export function energiaEv(auto, km, f) {
   return { ft: liter * ar, liter, kwh: 0 };
 }
 
-const CEG_SOR = (kw) => (kw <= 50 ? 0 : kw <= 90 ? 1 : kw <= 120 ? 2 : 3);
+// A cégautóadó teljesítménysávjai évenként: a tétel 'hatarok' tömbje a sávok felső kW-határa (null = felső határ nélkül).
+// 2026-ig négy sáv (… 120 kW felett), 2027-től hét (a 120 kW feletti sávot a 2026. évi LXXX. törvény négyre bontotta).
+const CEG_HATAROK_ALAP = [50, 90, 120, null];
+/** A cégautóadó-táblázat sorának indexe a teljesítmény szerint, az adott év sávjaival. */
+export function cegSor(t, kw) {
+  const h = t?.hatarok || CEG_HATAROK_ALAP;
+  const i = h.findIndex((x) => x == null || kw <= x);
+  return i < 0 ? h.length - 1 : i;
+}
+/** Az adott év sávjainak neve (a tétel 'sorok' mezőjéből). */
+export const cegSavok = (t) => t?.sorok || CEG_SAVOK;
 
 /**
  * Két (vagy több) autó teljes költsége az évek során.
@@ -399,7 +410,7 @@ export function osszehasonlitas(adat, b) {
       let ceg = 0;
       if (b.ceges && a.hajtas !== 'elektromos') {
         const ct = evAdat(adat.tetelek.cegautoado, tetelEv);
-        ceg = Math.max(0, ct.tabla[CEG_SOR(kw)][2] * 12 - gj);
+        ceg = Math.max(0, ct.tabla[cegSor(ct, kw)][2] * 12 - gj);
       }
       gjOssz += gj; cegOssz += ceg;
       evek.push({ ev, gj, ceg, energia: en.ft, fix });
@@ -538,7 +549,7 @@ export function phev(adat, b) {
       if (b.regi && ev <= 2026) cegMentes = true;
       else {
         const ct = evAdat(adat.tetelek.cegautoado, ev);
-        cegHavi = ct.tabla[CEG_SOR(kw)][2];
+        cegHavi = ct.tabla[cegSor(ct, kw)][2];
         ceg = Math.max(0, cegHavi * 12 - gj.fizetendo);
       }
     }
@@ -738,7 +749,8 @@ const osztalyHajtas = (o) => (o.mentes ? 'elektromos' : o.phev ? 'plugin' : 'hag
  * @param b { ev, kw, osztaly, gyartasiEv?, phevRegi?, valtozas?, honap? }
  *   valtozas: '' egész évben a cégé | 'uj' a cég nevére helyezték forgalomba | 'hasznalt' használtan vette | 'eladta' eladta
  *   honap: a változás hónapja (1–12). Vételnél a következő hónaptól, eladásnál az eladás hónapjáig jár az adó.
- * A gépjárműadó levonható (Gjt. 17/F §), ha ugyanarra az autóra, ugyanazokra a hónapokra ugyanaz az adóalany fizeti:
+ * A gépjárműadó levonható (Gjt. 17/F §), ha ugyanarra az autóra, ugyanazokra a hónapokra ugyanaz az adóalany fizeti
+ * (2027-től adózónként csak egy, a bevallásban megjelölt autónál; a kalkulátor ezt az egy autót számolja):
  * használtan vett autónál az idei gépjárműadót az eladó fizeti, ezért ott nincs levonás.
  */
 export function cegautoado(adat, b) {
@@ -755,7 +767,8 @@ export function cegautoado(adat, b) {
   if (o.phev && b.phevRegi && ev <= 2026) return { ...alap, mentes: 'phev', havi: 0, teljes: 0, levonas: 0, fizetendo: 0 };
   const t = evAdat(adat.tetelek.cegautoado, ev);
   if (!t) return { hiba: 'Erre az évre még nincs cégautóadó-tétel.' };
-  const sav = CEG_SOR(kw);
+  const sav = cegSor(t, kw);
+  const savNev = cegSavok(t)[sav];
   const havi = t.tabla[sav][o.oszlop];
   const teljes = havi * honapok;
   let gj = null, levonas = 0;
@@ -769,7 +782,7 @@ export function cegautoado(adat, b) {
   }
   const fizetendo = teljes - levonas;
   const negyedev = honapok === 12 ? ft(fizetendo / 4) : null;
-  return { ...alap, tetelEv: t.ev, kozzeteve: t.kozzeteve, forras: t.forras, sav, oszlop: o.oszlop, havi, teljes, gj, levonas, fizetendo, negyedev };
+  return { ...alap, tetelEv: t.ev, kozzeteve: t.kozzeteve, forras: t.forras, forrasNev: t.forras_nev || null, sav, savNev, oszlop: o.oszlop, havi, teljes, gj, levonas, fizetendo, negyedev };
 }
 
 /* ---------------- Vállalkozóknak: cégautó vagy saját autó ---------------- */

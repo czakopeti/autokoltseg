@@ -19,7 +19,7 @@ Amit évente, havonta vagy egy-egy útnál fizetsz, és a határidők, amelyekre
 - [Gépjárműadó](https://autozom.hu/gepjarmuado-kalkulator/): a 2026. és 2027. évi NAV-tételekkel, a teljesítmény (kW) és a gyártási év alapján; az elektromos és a plug-in hibrid mentessége
 - [Fenntartás](https://autozom.hu/autofenntartas-kalkulator/): havi és kilométerenkénti költség üzemanyaggal, értékvesztéssel, biztosítással, szervizzel és adóval
 - [Kötelező biztosítás](https://autozom.hu/kotelezo-biztositas-valtas/): felmondási határidő az évfordulóból (január 1-jénél december 1.), díjértesítő, bonus-malus osztály jövőre
-- [Fedezetlenségi díj](https://autozom.hu/fedezetlensegi-dij-kalkulator/): napi díj a biztosítás nélküli napokra a 2025. és 2026. évi MABISZ-tábla szerint, évenként szétbontva, a 21 év alatti szerződők magasabb díjával
+- [Fedezetlenségi díj](https://autozom.hu/fedezetlensegi-dij-kalkulator/): napi díj a biztosítás nélküli napokra a 2025. és 2026. és 2027. évi MABISZ-tábla szerint, évenként szétbontva, a 21 év alatti szerződők magasabb díjával
 - [Műszaki vizsga](https://autozom.hu/muszaki-vizsga-kalkulator/): a hatósági díj járművenként (személyautónál 26 700 Ft), az új műszaki lejárata a 4, 3 és 2 éves szabállyal és a 30 napos előrehozással, emlékeztető naptárfájlban
 - [Autópálya-matrica](https://autozom.hu/autopalya-matrica-kalkulator/): éves, vármegyei, M1 regionális vagy alkalmi e-matrica, melyik a legolcsóbb, a 2026. és 2027. évi díjakkal
 - [Útiköltség](https://autozom.hu/utikoltseg-kalkulator/): mennyibe kerül egy út benzinnel, dízellel, LPG-vel vagy árammal, a NAV havi árával (legfrissebb: 2026. december); fejenkénti, havi és éves költség

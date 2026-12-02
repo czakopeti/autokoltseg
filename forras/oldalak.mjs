@@ -287,6 +287,7 @@ ${il.tabla.map((s, i) => `<tr><td>${S.ILLETEK_KW_SAVOK[i]}</td>${s.map((x, j) =>
 <tr><td>A törzskönyv postázása</td><td>${M.ftx(ok.torzskonyv_postazas)}</td></tr>
 ${ok.szarmazasellenorzes ? `<tr><td>Behozott autónál: származásellenőrzés</td><td>${M.ftx(ok.szarmazasellenorzes)}</td></tr>` : ''}
 ${ok.rendszamtabla_par ? `<tr><td>Behozott autónál: rendszámtábla, 1 pár</td><td>${M.ftx(ok.rendszamtabla_par)}</td></tr>` : ''}
+${ok.forgalomba_helyezes_elotti_vizsgalat ? `<tr><td>Behozott autónál: forgalomba helyezés előtti műszaki vizsgálat (hatósági díj, a vizsgaállomás munkadíja nélkül)</td><td>${M.ftx(ok.forgalomba_helyezes_elotti_vizsgalat)}</td></tr>` : ''}
 </tbody><caption>${ok.forras.nev}</caption></table></div>
 <h2>Regisztrációs adó, ha külföldről hozod</h2>
 <p>A behozott autó első hazai forgalomba helyezése előtt regisztrációs adót is kell fizetni. Az összeg a teljesítménytől és a környezetvédelmi osztálytól függ, és az autó korával csökken. A hibrid és a plug-in hibrid mindig a legkedvezőbb oszlopba kerül, az elektromos autó mentes.</p>
@@ -306,6 +307,7 @@ ${forrasLista([
   { nev: ok.forras.nev, url: ok.forras.url },
   ...(ok.eredetiseg_forras ? [{ nev: ok.eredetiseg_forras.nev, url: ok.eredetiseg_forras.url, d: ok.eredetiseg_forras.idoszak }] : []),
   ...(ok.behozott_forras ? [{ nev: ok.behozott_forras.nev, url: ok.behozott_forras.url, d: ok.behozott_forras.idoszak }] : []),
+  ...(ok.vizsga_forras ? [{ nev: ok.vizsga_forras.nev, url: ok.vizsga_forras.url, d: ok.vizsga_forras.idoszak }] : []),
 ])}
 ${tovabb(L, ut)}
 </article></div>`;
@@ -952,7 +954,7 @@ export function phevOldal(k) {
     { k: 'Mennyi gépjárműadót fizet egy plug-in hibrid 2027-ben?', v: [`Ugyanannyit, mint egy benzines autó: a teljesítményt (kW) szorozzák az autó korához tartozó tétellel. 2027-ben ez kilowattonként ${Math.min(...gj27.savok)}–${Math.max(...gj27.savok)} Ft, minél idősebb az autó, annál kevesebb.`] },
     { k: 'Mi történik, ha nem cserélem le a zöld rendszámot november 30-ig?', v: ['December 1-jétől zöld rendszámmal nem lehet közlekedni. Ha ellenőrzik az autót, a hatóság a helyszínen bevonhatja a forgalmi engedélyt és a rendszámot.'] },
     { k: 'Új rendszámot kérjek, vagy tartsam meg a régit?', v: [`Új karakterekkel ${M.ftx(p.rendszam_uj_karakter_ft)}, és egy alkalommal elintézhető. Ha a régi karaktereket tartod meg, ${M.ftx(p.rendszam_azonos_karakter_ft)}, de kétszer kell menni. Előnye, hogy a biztosítás, a parkolási bérlet és a matrica a régi rendszámhoz kötve marad.`, 'Ha új rendszámot kérsz, az e-matricát díjmentesen átvezetik az új rendszámra, de a biztosítónak és a parkolási szolgáltatónak neked kell szólnod.'] },
-    { k: 'Mennyi cégautóadót fizet egy céges plug-in hibrid?', v: [`A cégautóadó havi tétele a teljesítménytől függ, a plug-in hibrid a legalacsonyabb oszlopban van: 2027-ben havonta ${ct27.tabla.map((x) => fmt(x[2])).join(', ')} Ft a négy teljesítménysávban. Az éves összegből levonható a befizetett gépjárműadó.`] },
+    { k: 'Mennyi cégautóadót fizet egy céges plug-in hibrid?', v: [`A cégautóadó havi tétele a teljesítménytől függ, a plug-in hibrid a legalacsonyabb oszlopban van: 2027-ben havonta ${ct27.tabla.map((x) => fmt(x[2])).join(', ')} Ft a ${SZAMNEV[ct27.tabla.length]} teljesítménysávban. Az éves összegből levonható a befizetett gépjárműadó${adat.szabalyok.vallalkozo.gjado_levonas_egy_auto ? ', de 2027-től adózónként csak egy választott autónál' : ''}.`] },
     { k: 'A villanyautók is fizetnek a budapesti parkolásért 2027-től?', v: ['Igen. 2027. január 1-jétől Budapesten a zöld rendszámos, tisztán elektromos autók is fizetnek a közterületi parkolásért. Más városokban a helyi rendelet dönt.'] },
     { k: 'Az illeték és a regisztrációs adó is változik?', v: ['Nem, ezek már 2025. január 1. óta vonatkoznak a plug-in hibridekre. Az átírási illetéket az Átírás kalkulátorban számolhatod ki.'] },
   ];
@@ -981,7 +983,7 @@ ${gyik(kerdesek)}
 <h2>Források</h2>
 ${forrasLista([
   { nev: 'NAV: belföldi gépjárműadó 2027. évre valorizált mértéke', url: gj27.forras, d: `közzétéve: ${datumHu(gj27.kozzeteve)}` },
-  { nev: 'NAV: a cégautóadó 2027. évre valorizált mértéke', url: ct27.forras, d: `közzétéve: ${datumHu(ct27.kozzeteve)}` },
+  cegForras(adat, 2027),
   ...forrasbol(p.forrasok),
 ])}
 ${tovabb(L, ut)}
@@ -1347,17 +1349,32 @@ ${tovabb(L, ut)}
 // Kft., bt. és egyéni vállalkozók autós adói: gyűjtőoldal, cégautóadó-kalkulátor, cégautó vagy saját autó.
 const VALL_UT = 'vallalkozoknak/';
 const vallForrasok = (adat, mik) => forrasbol(adat.szabalyok.vallalkozo.forrasok.filter((f) => !mik || mik.includes(f.mi)));
-/** A benyújtott 2027-es javaslat egy mondatban (GYIK-hez), amíg nincs elfogadva. */
+/** A 2027-es szabály egy mondatban (GYIK-hez): a gépjárműadó csak egy választott autónál vonható le. */
 function javaslatMondat(adat, savok = false) {
-  const j = adat.szabalyok.vallalkozo.cegauto_javaslat;
-  if (!j || j.allapot === 'elfogadva') return '';
-  return `A ${M.datumNapon(j.benyujtva)} benyújtott törvényjavaslat ${M.rag(j.ev, 'tól', 'től')} ${savok ? `a ${j.kw_hatar} kW feletti autók tételét négy sávra bontva jelentősen emelné, és ` : ''}a gépjárműadót adózónként csak egy választott autónál engedné levonni. Ha elfogadják, frissítjük.`;
+  const j = adat.szabalyok.vallalkozo.gjado_levonas_egy_auto;
+  if (!j) return '';
+  const uj = adat.tetelek.cegautoado[j.ev];
+  const tobbSav = savok && uj?.hatarok && uj.hatarok.length > 4;
+  return `${M.rag(j.ev, 'tól', 'től')} ${tobbSav ? `a 120 kW feletti autók tétele ${SZAMNEV[uj.hatarok.length - 3]} sávra bomlik és jelentősen nő, ` : ''}a gépjárműadó ${tobbSav ? 'pedig ' : ''}adózónként csak egy, a negyedéves bevallásban megjelölt autó cégautóadójából vonható le (2026. évi LXXX. törvény).`.replace(/^./, (c) => c.toUpperCase());
 }
-function javaslatBekezdes(adat) {
-  const j = adat.szabalyok.vallalkozo.cegauto_javaslat;
-  if (!j || j.allapot === 'elfogadva') return '';
-  return `<p class="megjegyzes figyelem"><strong>${j.ev}-től változhat.</strong> ${javaslatMondat(adat, true).replace(/^A /, 'A ')} A 250 kW feletti, régebbi besorolású autók havi tétele például ${M.ftx(j.pelda_250kw_felett_regi_ft)} lenne. A számításban a NAV által közzétett ${j.ev}. évi tételek vannak.</p>`;
+const SZAMNEV = ['nulla', 'egy', 'két', 'három', 'négy', 'öt', 'hat', 'hét', 'nyolc', 'kilenc'];
+/** Ha a következő év sávjai mások, a következő évi táblázat is kell, egy bevezető mondattal. */
+function javaslatBekezdes(adat, ev) {
+  const j = adat.szabalyok.vallalkozo.gjado_levonas_egy_auto;
+  const uj = j ? adat.tetelek.cegautoado[j.ev] : null;
+  if (!j || !uj || ev >= j.ev) return '';
+  return `<h2>Mi változik ${M.rag(j.ev, 'ban', 'ben')}?</h2>
+<p>${javaslatMondat(adat, true)} A 250 kW feletti, „0”–„4” osztályú autók havi tétele például ${M.ftx(uj.tabla.at(-1)[0])} lesz.</p>
+${cegTabla(adat, j.ev)}`;
 }
+const levonasForras = (adat) => forrasbol(adat.szabalyok.vallalkozo.gjado_levonas_egy_auto ? [adat.szabalyok.vallalkozo.gjado_levonas_egy_auto.forras] : []);
+/** A cégautóadó-tételek forrása a forráslistához: NAV-közlemény vagy jogszabály. */
+const cegForras = (adat, e, tartalek) => {
+  const c = adat.tetelek.cegautoado[e];
+  return c.forras_nev
+    ? { nev: `A cégautóadó ${M.os(e)} tételei: ${c.forras_nev}`, url: c.forras, d: `kihirdetve: ${datumHu(c.kozzeteve)}` }
+    : { nev: `NAV: a cégautóadó ${M.os(e)} valorizált mértéke`, url: c.forras || tartalek, d: `közzétéve: ${datumHu(c.kozzeteve)}` };
+};
 const cegEvek = (k) => Object.keys(k.adat.tetelek.cegautoado).map(Number).filter((e) => e >= k.ev).sort();
 const OSZTALY_OPCIOK = [['', 'Válaszd ki'], ...Object.entries(S.CEG_OSZTALYOK).map(([k, o]) => [k, o.nev])];
 
@@ -1365,8 +1382,8 @@ const OSZTALY_OPCIOK = [['', 'Válaszd ki'], ...Object.entries(S.CEG_OSZTALYOK).
 function cegTabla(adat, ev) {
   const t = adat.tetelek.cegautoado[ev];
   return `<div class="tabla-tarto"><table class="tabla"><thead><tr><th>Teljesítmény</th>${t.oszlopok.map((o) => `<th>${o}</th>`).join('')}</tr></thead><tbody>
-${t.tabla.map((s, i) => `<tr><td>${S.CEG_SAVOK[i]}</td>${s.map((x) => `<td>${M.ftx(x)}</td>`).join('')}</tr>`).join('')}
-</tbody><caption>Havi tétel autónként, ${ev}. A környezetvédelmi osztályjelzés a forgalmi engedély V.9 sorában van. A NAV ${M.datumNapon(t.kozzeteve)} tette közzé.</caption></table></div>`;
+${t.tabla.map((s, i) => `<tr><td>${S.cegSavok(t)[i]}</td>${s.map((x) => `<td>${M.ftx(x)}</td>`).join('')}</tr>`).join('')}
+</tbody><caption>Havi tétel autónként, ${ev}. A környezetvédelmi osztályjelzés a forgalmi engedély V.9 sorában van. ${t.forras_nev ? `Forrás: ${t.forras_nev}, kihirdetve ${M.datumNapon(t.kozzeteve)}.` : `A NAV ${M.datumNapon(t.kozzeteve)} tette közzé.`}</caption></table></div>`;
 }
 
 export function vallalkozoknakOldal(k) {
@@ -1415,11 +1432,11 @@ ${oldalfej(L, { morzsa: ['Vállalkozóknak'], cim: 'Autó a vállalkozásban: me
 <h2>Mennyi a cégautóadó ${M.rag(ev, 'ban', 'ben')}?</h2>
 <p>A havi tétel az autó teljesítményétől és környezetvédelmi osztályától függ, a kortól nem. A legtöbb mai autó („14”, „15”, és a hibridek „5” jelzéssel) a jobb oldali oszlopban van.</p>
 ${cegTabla(adat, ev)}
-${javaslatBekezdes(adat)}
+${javaslatBekezdes(adat, ev)}
 <h2>Gyakori kérdések</h2>
 ${gyik(kerdesek)}
 <h2>Források</h2>
-${forrasLista([{ nev: `NAV: a cégautóadó ${M.os(ev)} valorizált mértéke`, url: t.forras || adat.tetelek.cegautoado[evek[evek.length - 1]].forras, d: `közzétéve: ${datumHu(t.kozzeteve)}` }, ...vallForrasok(adat, ['cegauto', 'szja', 'tao'])])}
+${forrasLista([cegForras(adat, ev, adat.tetelek.cegautoado[evek[evek.length - 1]].forras), ...evek.slice(1).filter((e) => adat.tetelek.cegautoado[e].forras_nev).map((e) => cegForras(adat, e)), ...levonasForras(adat), ...vallForrasok(adat, ['cegauto', 'szja', 'tao'])])}
 ${tovabb(L, ut)}
 </article></div>`;
   return oldal(k, {
@@ -1442,14 +1459,14 @@ export function cegautoadoOldal(k) {
     { k: 'Levonható a gépjárműadó?', v: ['Igen, ugyanarra az autóra, ugyanazokra a hónapokra, ha ugyanaz fizeti mindkettőt, és a gépjárműadót határidőben befizették. Ha a cég az autót év közben használtan vette, az adott évi gépjárműadót az eladó fizeti, így abban az évben nincs mit levonni.', javaslatMondat(adat)].filter(Boolean) },
     { k: 'Melyik hónaptól kell fizetni?', v: ['A szerzést követő hónap első napjától az eladás, a lízingbe adónak való visszaadás, az ellopás vagy a megsemmisülés hónapjának utolsó napjáig. A forgalomból kivonás önmagában nem szünteti meg.'] },
     { k: 'Hogyan kell bevallani?', v: [`Negyedévente, önadózással: a negyedévet követő hónap 20-áig kell bevallani és befizetni a NAV Cégautóadó bevételi számlájára (10032000-01076167). ${M.rag(2026, 'ban', 'ben')} a 2601-es nyomtatványon.`] },
-    { k: jovo ? `Mennyi lesz a cégautóadó ${M.rag(jovo, 'ban', 'ben')}, mi változik?` : `Mennyivel drágul jövőre?`, v: [jovo ? `A tételek a júliusi infláció szerint emelkednek, 500 vagy 1000 forintra kerekítve. A NAV által közzétett ${M.os(jovo)} tétel egy 91–120 kW-os, „15”-ös autóra havonta ${M.ftx(adat.tetelek.cegautoado[jovo].tabla[2][2])} (${M.rag(ev, 'ban', 'ben')} ${M.ftx(t.tabla[2][2])}).` : 'A tételeket a NAV minden év október 31-ig teszi közzé a következő évre.', javaslatMondat(adat, true)].filter(Boolean) },
+    { k: jovo ? `Mennyi lesz a cégautóadó ${M.rag(jovo, 'ban', 'ben')}, mi változik?` : `Mennyivel drágul jövőre?`, v: [jovo ? (adat.tetelek.cegautoado[jovo].forras_nev ? `A ${M.os(jovo)} tételeket a 2026. évi LXXX. törvény állapította meg. 120 kW-ig ugyanannyi, mint amennyit a NAV a júliusi infláció szerint közzétett: egy 91–120 kW-os, „15”-ös autóra havonta ${M.ftx(adat.tetelek.cegautoado[jovo].tabla[2][2])} (${M.rag(ev, 'ban', 'ben')} ${M.ftx(t.tabla[2][2])}).` : `A tételek a júliusi infláció szerint emelkednek, 500 vagy 1000 forintra kerekítve. A NAV által közzétett ${M.os(jovo)} tétel egy 91–120 kW-os, „15”-ös autóra havonta ${M.ftx(adat.tetelek.cegautoado[jovo].tabla[2][2])} (${M.rag(ev, 'ban', 'ben')} ${M.ftx(t.tabla[2][2])}).`) : 'A tételeket a NAV minden év október 31-ig teszi közzé a következő évre.', jovo ? javaslatMondat(adat, true) : ''].filter(Boolean) },
   ];
   const leiras = `Cégautóadó ${evek.slice().sort((x, y) => y - x).join(' és ')}: mértéke és változása, havi és éves összeg a kW és a környezetvédelmi osztály alapján, a gépjárműadó levonásával, a NAV tételeivel és a negyedéves határidőkkel.`;
   // Ha a NAV már közzétette a jövő évi tételeket, azokat keresik: a cím, a főcím és az első mondat a jövő évről szól
   const tj = jovo ? adat.tetelek.cegautoado[jovo] : null;
   const savSzoveg = (x) => `${M.fmt(Math.min(...x.tabla.flat()))}–${M.ftx(Math.max(...x.tabla.flat()))}`;
   const valasz = tj
-    ? `${M.rag(jovo, 'ban', 'ben').replace(/^./, (c) => c.toUpperCase())} havonta ${savSzoveg(tj)} autónként, ${M.rag(ev, 'ban', 'ben')} ${savSzoveg(t)}. Egy 91–120 kW-os, „15”-ös autó után ${M.ftx(t.tabla[2][2])} helyett ${M.ftx(tj.tabla[2][2])} lesz havonta. A gépjárműadó levonható belőle, a bevallás és a befizetés negyedéves.`
+    ? `${M.rag(jovo, 'ban', 'ben').replace(/^./, (c) => c.toUpperCase())} havonta ${savSzoveg(tj)} autónként, ${M.rag(ev, 'ban', 'ben')} ${savSzoveg(t)}. Egy 91–120 kW-os, „15”-ös autó után ${M.ftx(t.tabla[2][2])} helyett ${M.ftx(tj.tabla[2][2])} lesz havonta${tj.hatarok?.length > (t.hatarok?.length ?? 4) ? `, a 120 kW felettieké jóval több` : ''}. A gépjárműadó levonható belőle, a bevallás és a befizetés negyedéves.`
     : `Havonta ${savSzoveg(t)} autónként, a teljesítménytől és a környezetvédelmi osztálytól függően. A gépjárműadó levonható belőle, a bevallás és a befizetés negyedéves.`;
   const tartalom = (L) => `
 ${oldalfej(L, { morzsa: [['Vállalkozóknak', VALL_UT], 'Cégautóadó'], cim: tj ? `Mennyi lesz a cégautóadó ${M.rag(jovo, 'ban', 'ben')}?` : `Mennyi a cégautóadó ${M.rag(ev, 'ban', 'ben')}?`, valasz })}
@@ -1466,12 +1483,12 @@ ${elszamolas(k, M.uresPanel('Add meg a teljesítményt és a környezetvédelmi 
 </div>
 <div class="keret"><article class="cikk">
 ${evek.slice().sort((a, b) => b - a).map((e) => `<h2>Cégautóadó ${e}: havi tételek</h2>\n${cegTabla(adat, e)}`).join('\n')}
-${javaslatBekezdes(adat)}
+${jovo && adat.tetelek.cegautoado[jovo].forras_nev ? `<p>${javaslatMondat(adat, true)}</p>` : ''}
 <p>Az elektromos („5E”) és a nulla emissziós („5Z”) autó nem tartozik a cégautóadó alá. A tételeket a NAV minden év október 31-ig teszi közzé a következő évre, a júliusi infláció alapján.</p>
 <h2>Gyakori kérdések</h2>
 ${gyik(kerdesek)}
 <h2>Források</h2>
-${forrasLista([...evek.map((e) => ({ nev: `NAV: a cégautóadó ${M.os(e)} valorizált mértéke`, url: adat.tetelek.cegautoado[e].forras || adat.tetelek.cegautoado[evek[evek.length - 1]].forras, d: `közzétéve: ${datumHu(adat.tetelek.cegautoado[e].kozzeteve)}` })), ...vallForrasok(adat, ['cegauto']), ...forrasbol(adat.szabalyok.vallalkozo.cegauto_javaslat?.forrasok || [])])}
+${forrasLista([...evek.map((e) => cegForras(adat, e, adat.tetelek.cegautoado[evek[evek.length - 1]].forras)), ...levonasForras(adat), ...vallForrasok(adat, ['cegauto'])])}
 ${tovabb(L, ut)}
 </article></div>`;
   return oldal(k, {
@@ -1555,12 +1572,12 @@ ${elszamolas(k, M.uresPanel('Add meg az autó adatait és éves költségeit.'))
 <p><strong>Saját autó.</strong> Az autó a tiéd, mindent te fizetsz. A cég az üzleti utakra kiküldetési rendelvénnyel km-térítést ad: az alapnorma szerinti üzemanyagot a NAV havi árán, plusz ${adat.szabalyok.km.normakoltseg_ft_km} Ft/km-t. Ez adómentes, és cégautóadó sem jár utána.</p>
 <p>A kettőt abban mérjük, mennyi pénz marad nálad. Amit a cég költ, azt átszámoljuk arra, amennyit osztalékként kivehetnél belőle. ${M.rag(ev, 'ban', 'ben')} 100 Ft céges nyereségből ${pct(r65)} Ft, ha az osztalék után szochót is fizetsz, és ${pct(r77)} Ft, ha már nem.</p>
 <p>A km-térítést a NAV ${M.honapBan(lf.honap).replace(/ban$|ben$/, 'i')} árával számoljuk. Feltétel, hogy ügyvezetőként vagy munkavállalóként utazz, kiküldetési rendelvénnyel, és a cég ezen felül ne számoljon el költséget az autóra.</p>
-${javaslatBekezdes(adat)}
+${ev < (v.gjado_levonas_egy_auto?.ev ?? Infinity) ? `<p>${javaslatMondat(adat)}</p>` : ''}
 ${cegPeldaBlokk(L, pelda, ev, lf)}
 <h2>Gyakori kérdések</h2>
 ${gyik(kerdesek)}
 <h2>Források</h2>
-${forrasLista([{ nev: `NAV: a cégautóadó ${M.os(ev)} valorizált mértéke`, url: adat.tetelek.cegautoado[ev].forras || adat.tetelek.cegautoado[evek[evek.length - 1]].forras, d: `közzétéve: ${datumHu(adat.tetelek.cegautoado[ev].kozzeteve)}` }, ...vallForrasok(adat), ...forrasbol(adat.szabalyok.km.forrasok)])}
+${forrasLista([cegForras(adat, ev, adat.tetelek.cegautoado[evek[evek.length - 1]].forras), ...levonasForras(adat), ...vallForrasok(adat), ...forrasbol(adat.szabalyok.km.forrasok)])}
 ${tovabb(L, ut)}
 </article></div>`;
   return oldal(k, {
@@ -1789,7 +1806,7 @@ export function adatCsvk(adat) {
     // Egyetlen sor, a legfrissebb hónap: egy cellába húzható be (Excel, Google Táblázat)
     'nav-uzemanyagar-legfrissebb.csv': csv(['honap', ...UZEMANYAG_OSZLOPOK.map((x) => x[1])], [u.at(-1)].map((r) => [r.kulcs, ...UZEMANYAG_OSZLOPOK.map(([k]) => r[k])])),
     'gepjarmuado-tetelek.csv': csv(['ev', 'kor_sav', 'ft_per_kw'], evekBol(t.gepjarmuado).flatMap((ev) => t.gepjarmuado[ev].savok.map((v, i) => [ev, S.GJADO_SAV_ROVID[i], v]))),
-    'cegautoado-tetelek.csv': csv(['ev', 'teljesitmeny', 'kornyezetvedelmi_osztaly', 'ft_per_honap'], evekBol(t.cegautoado).flatMap((ev) => t.cegautoado[ev].tabla.flatMap((sor, i) => sor.map((v, j) => [ev, S.CEG_SAVOK[i], t.cegautoado[ev].oszlopok[j].replace(/[„”]/g, ''), v])))),
+    'cegautoado-tetelek.csv': csv(['ev', 'teljesitmeny', 'kornyezetvedelmi_osztaly', 'ft_per_honap'], evekBol(t.cegautoado).flatMap((ev) => t.cegautoado[ev].tabla.flatMap((sor, i) => sor.map((v, j) => [ev, S.cegSavok(t.cegautoado[ev])[i], t.cegautoado[ev].oszlopok[j].replace(/[„”]/g, ''), v])))),
     'atirasi-illetek-tetelek.csv': csv(['ev', 'teljesitmeny', 'kor', 'ft_per_kw'], evekBol(t.illetek).flatMap((ev) => t.illetek[ev].tabla.flatMap((sor, i) => sor.map((v, j) => [ev, ILLETEK_SOROK[i], ILLETEK_OSZLOPOK[j], v])))),
     'e-matrica-dijak-d1.csv': csv(['ev', 'matrica', 'ft'], Object.keys(adat.szabalyok.matrica.evek).sort().flatMap((ev) => MATRICA_SOROK.map(([k, nev]) => [ev, nev, adat.szabalyok.matrica.evek[ev].d1[k]]))),
   };
@@ -1810,13 +1827,13 @@ export function adatJsonok(adat, cfg) {
   const hatarok = (fv, max) => { const h = []; for (let x = 0; x <= max; x++) { const i = fv(x); h[i] ??= { tol: x, ig: x }; h[i].ig = x; } h.at(-1).ig = null; return h; };
   const gjKor = hatarok(S.gjadoSav, 40);
   const ilKw = hatarok((kw) => S.illetekSor(Math.max(kw, 1)), 200), ilKor = hatarok(S.illetekOszlop, 40);
-  const ceKw = [{ tol: 0, ig: 50 }, { tol: 51, ig: 90 }, { tol: 91, ig: 120 }, { tol: 121, ig: null }];
+  const ceKw = (c) => (c.hatarok || [50, 90, 120, null]).map((ig, i, h) => ({ tol: i ? h[i - 1] + 1 : 0, ig }));
   const u = uzemanyagSorok(adat);
   const honap = (r) => ({ honap: r.kulcs, ...Object.fromEntries(UZEMANYAG_OSZLOPOK.map(([k, nev]) => [nev, r[k] ?? null])), kozzeteve: adat.uzemanyag.kozzeteve?.[`${r.ev}-${r.h}`] ?? null });
   const fajlok = {
     'nav-uzemanyagar.json': { ...fej('NAV havi üzemanyagárak', 'A fogyasztási norma szerinti költségelszámolásban alkalmazható havi üzemanyagár (Szja tv. 82. § (2)). Ft/l, a CNG Ft/kg. A védett ár csak azokban a hónapokban szerepel, amikor a NAV közölte.', 'https://nav.gov.hu/ugyfeliranytu/uzemanyag'), legfrissebb: honap(u.at(-1)), honapok: u.map(honap) },
     'gepjarmuado.json': { ...fej('Gépjárműadó, személyautó', 'Ft/kW évente, a gyártási évtől számított kor szerint. A kor = adóév − gyártási év. Az elektromos autó mentes.', 'https://nav.gov.hu/ugyfeliranytu/adokulcsok_jarulekmertekek/valorizalt-adomertekek'), evek: Object.fromEntries(evekBol(t.gepjarmuado).map((ev) => [ev, { kozzeteve: t.gepjarmuado[ev].kozzeteve ?? null, forras: t.gepjarmuado[ev].forras ?? null, savok: t.gepjarmuado[ev].savok.map((ft, i) => ({ kor_tol: gjKor[i].tol, kor_ig: gjKor[i].ig, ft_per_kw: ft })) }])) },
-    'cegautoado.json': { ...fej('Cégautóadó', 'Ft/hónap személyautónként, a teljesítmény és a környezetvédelmi osztályjelzés (forgalmi engedély V.9) szerint.', 'https://nav.gov.hu/ugyfeliranytu/adokulcsok_jarulekmertekek/valorizalt-adomertekek/cegautoado'), evek: Object.fromEntries(evekBol(t.cegautoado).map((ev) => { const c = t.cegautoado[ev]; return [ev, { kozzeteve: c.kozzeteve ?? null, forras: c.forras ?? null, tetelek: c.tabla.flatMap((sor, i) => sor.map((ft, j) => ({ kw_tol: ceKw[i].tol, kw_ig: ceKw[i].ig, osztaly: c.oszlopok[j].replace(/[„”]/g, ''), ft_per_honap: ft }))) }]; })) },
+    'cegautoado.json': { ...fej('Cégautóadó', 'Ft/hónap személyautónként, a teljesítmény és a környezetvédelmi osztályjelzés (forgalmi engedély V.9) szerint.', 'https://nav.gov.hu/ugyfeliranytu/adokulcsok_jarulekmertekek/valorizalt-adomertekek/cegautoado'), evek: Object.fromEntries(evekBol(t.cegautoado).map((ev) => { const c = t.cegautoado[ev]; return [ev, { kozzeteve: c.kozzeteve ?? null, forras: c.forras ?? null, tetelek: c.tabla.flatMap((sor, i) => sor.map((ft, j) => ({ kw_tol: ceKw(c)[i].tol, kw_ig: ceKw(c)[i].ig, osztaly: c.oszlopok[j].replace(/[„”]/g, ''), ft_per_honap: ft }))) }]; })) },
     'atirasi-illetek.json': { ...fej('Átírási (vagyonszerzési) illeték, személyautó', 'Ft/kW, a teljesítmény és a gyártási évtől számított kor szerint.', 'https://nav.gov.hu/ugyfeliranytu/adokulcsok_jarulekmertekek/valorizalt-adomertekek'), evek: Object.fromEntries(evekBol(t.illetek).map((ev) => [ev, { kozzeteve: t.illetek[ev].kozzeteve ?? null, forras: t.illetek[ev].forras ?? null, tetelek: t.illetek[ev].tabla.flatMap((sor, i) => sor.map((ft, j) => ({ kw_tol: ilKw[i].tol, kw_ig: ilKw[i].ig, kor_tol: ilKor[j].tol, kor_ig: ilKor[j].ig, ft_per_kw: ft }))) }])) },
     'e-matrica.json': { ...fej('E-matrica díjak, személyautó (D1)', 'Bruttó díjak forintban, évenként.', 'https://nemzetiutdij.hu/'), evek: Object.fromEntries(Object.keys(adat.szabalyok.matrica.evek).sort().map((ev) => [ev, { kozzeteve: adat.szabalyok.matrica.evek[ev].kozzeteve ?? null, ...Object.fromEntries(MATRICA_SOROK.map(([k]) => [k, adat.szabalyok.matrica.evek[ev].d1[k]])) }])) },
   };
@@ -1894,7 +1911,7 @@ ${tablaTarto(['Az autó kora', ...gjEvek], S.GJADO_SAV_ROVID.map((nev, i) => [ne
 ${letolt('gepjarmuado-tetelek.csv', 'A gépjárműadó tételei')}
 
 <h2 id="cegautoado">Cégautóadó, Ft/hónap</h2>
-${tablaTarto(['Teljesítmény, osztály', ...caEvek], S.CEG_SAVOK.flatMap((sav, i) => t.cegautoado[caEvek[0]].oszlopok.map((o, j) => [`${sav}, ${o}`, ...caEvek.map((e) => M.ftx(t.cegautoado[e].tabla[i][j]))])), 'Havi tétel személyautónként, a környezetvédelmi osztályjelzés szerint. Forrás: NAV.')}
+${(() => { const ut = t.cegautoado[caEvek.at(-1)], h = ut.hatarok || [50, 90, 120, null]; return tablaTarto(['Teljesítmény, osztály', ...caEvek], S.cegSavok(ut).flatMap((sav, i) => ut.oszlopok.map((o, j) => [`${sav}, ${o}`, ...caEvek.map((e) => M.ftx(t.cegautoado[e].tabla[S.cegSor(t.cegautoado[e], i ? h[i - 1] + 1 : 0)][j]))])), `Havi tétel személyautónként, a környezetvédelmi osztályjelzés szerint. ${caEvek.some((e) => t.cegautoado[e].forras_nev) ? 'Forrás: NAV, a 2027-es tételeknél a 2026. évi LXXX. törvény. 2026-ig a 120 kW feletti autók egy sávban voltak.' : 'Forrás: NAV.'}`); })()}
 ${letolt('cegautoado-tetelek.csv', 'A cégautóadó tételei')}
 
 <h2 id="illetek">Átírási illeték, Ft/kW</h2>

@@ -122,16 +122,29 @@
         "0–50 kW",
         "51–90 kW",
         "91–120 kW",
-        "120 kW felett"
+        "121–140 kW",
+        "141–180 kW",
+        "181–250 kW",
+        "250 kW felett"
       ],
+      "hatarok": [50, 90, 120, 140, 180, 250, null],
       "tabla": [
         [39000, 20000, 17500],
         [51500, 25500, 20000],
         [77000, 51500, 25500],
-        [102000, 77000, 51500]
+        [116000, 87500, 58500],
+        [131500, 99000, 66500],
+        [172000, 129000, 86500],
+        [204500, 154000, 103000]
       ],
-      "kozzeteve": "2026-10-19",
-      "forras": "https://nav.gov.hu/ugyfeliranytu/adokulcsok_jarulekmertekek/valorizalt-adomertekek/cegautoado"
+      "kozzeteve": "2026-11-30",
+      "forras": "https://magyarkozlony.hu/hivatalos-lapok/rxBwAVK3uWx1nZev87gM6b05d4785aee9/dokumentumok/30e8e8c2ca778b496b2092fb6e8ac5b0b5538606/letoltes",
+      "forras_nev": "2026. évi LXXX. törvény 3. melléklete (Magyar Közlöny 2026/183.), a Gjt. új 1. melléklete",
+      "megjegyzes": "A 120 kW alatti sorok megegyeznek a NAV 2026. október 19-én közzétett valorizált tételeivel; a 120 kW feletti sávot a törvény négy sávra bontotta. A Gjt. 19/F. §-a szerint 2027-re nincs valorizáció.",
+      "nav_valorizalt": {
+        "kozzeteve": "2026-10-19",
+        "forras": "https://nav.gov.hu/ugyfeliranytu/adokulcsok_jarulekmertekek/valorizalt-adomertekek/cegautoado/cegautoado-2027"
+      }
     }
   }
 }

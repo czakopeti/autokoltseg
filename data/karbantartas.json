@@ -17,7 +17,7 @@
       "hol": "data/szabalyok.json → matrica.evek (évenként d1, potdij, kozzeteve)",
       "forras": "https://ematrica.nemzetiutdij.hu/",
       "hogyan": "Novemberben vagy decemberben jelennek meg a következő évi díjak (a Magyar Közút / NÚSZ oldalán). Vedd fel új évként a matrica.evek alá, a kalkulátor, a táblázat és az évválasztó magától követi.",
-      "utoljara": "2026-11-07"
+      "utoljara": "2026-12-02"
     },
     {
       "id": "jogszabalyi-dijak",
@@ -98,7 +98,7 @@
       "hol": "data/szabalyok.json → okmanyok; S.atiras (forras/js/szamitas.mjs) és atirasPanel, ha új tétel kell",
       "forras": "https://njt.hu/",
       "hogyan": "A rendszámtábla 11 500 Ft-os díja most hírforrásból van: keresd meg a jogszabályt, és cseréld a forrást. A forgalomba helyezés előtti vizsgálat díja (2025 óta kb. 57 000 Ft a sajtó szerint) még nincs a kalkulátorban: ha hivatalos forrással megvan, vedd fel a behozott autó tételei közé.",
-      "utoljara": null
+      "utoljara": "2026-12-02"
     },
     {
       "id": "villany-tamogatas",
@@ -130,21 +130,23 @@
       "mikor": "--01-12",
       "mit": "Vállalkozói adókulcsok és az idei minimálbér (cégautó-oldalak)",
       "hol": "data/szabalyok.json → vallalkozo (tao_kulcs, osztalek_szja, szocho, minimalber)",
-      "hogyan": "Ellenőrizd a NAV-on és a jogszabályokban, változott-e a társasági adó (9%), az osztalék szja-ja (15%), a szocho (13%) és a felső határa (a minimálbér 24-szerese). Az idei havi minimálbért vedd fel a minimalber alá az év kulcsával."
+      "hogyan": "Ellenőrizd a NAV-on és a jogszabályokban, változott-e a társasági adó (9%), az osztalék szja-ja (15%), a szocho (13%) és a felső határa (a minimálbér 24-szerese). Az idei havi minimálbért vedd fel a minimalber alá az év kulcsával.",
+      "utoljara": "2026-12-02"
     },
     {
       "id": "cegautoado-2027-javaslat",
       "mikor": "2026-12-01",
       "mit": "Elfogadták-e a 2026. október 27-én benyújtott adócsomagot (cégautóadó 2027)?",
-      "hol": "data/tetelek.json → cegautoado.2027; data/szabalyok.json → vallalkozo.cegauto_javaslat; forras/js/szamitas.mjs → CEG_SOR, CEG_SAVOK, cegautoado(); forras/js/megjelenites.mjs → javaslatMegj",
-      "hogyan": "A javaslat 2027-től a 120 kW feletti sávot négy sávra bontaná (121–140, 141–180, 181–250, 250 felett), és a gépjárműadó levonását adózónként egy választott autóra szűkítené. Ha elfogadták: vedd fel az új sávokat és tételeket a NAV/Magyar Közlöny szerint, alakítsd át a CEG_SOR-t és a táblázatokat, a levonásnál írd ki az egy autós korlátot, és állítsd az allapot mezőt „elfogadva”-ra (vagy töröld a figyelmeztetést). Ha elvetették, töröld a cegauto_javaslat blokkot. Ez mérlegelést igényel: írd meg Péternek, mit változtattál."
+      "hol": "data/tetelek.json → cegautoado.2027 (hatarok, sorok); data/szabalyok.json → vallalkozo.gjado_levonas_egy_auto; forras/js/szamitas.mjs → cegSor(); forras/js/megjelenites.mjs → levonasMegj",
+      "hogyan": "A javaslat 2027-től a 120 kW feletti sávot négy sávra bontaná (121–140, 141–180, 181–250, 250 felett), és a gépjárműadó levonását adózónként egy választott autóra szűkítené. Ha elfogadták: vedd fel az új sávokat és tételeket a NAV/Magyar Közlöny szerint, alakítsd át a CEG_SOR-t és a táblázatokat, a levonásnál írd ki az egy autós korlátot, és állítsd az allapot mezőt „elfogadva”-ra (vagy töröld a figyelmeztetést). Ha elvetették, töröld a cegauto_javaslat blokkot. Ez mérlegelést igényel: írd meg Péternek, mit változtattál.",
+      "utoljara": "2026-12-02"
     },
     {
       "id": "kata-keva-2027",
-      "mikor": "2026-12-01",
+      "mikor": "2027-01-20",
       "mit": "Új katás szabályok 2027-től (Vállalkozóknak oldal táblázata)",
       "hol": "forras/oldalak.mjs → vallalkozoknakOldal, „Melyik szabály vonatkozik rád?” táblázat",
-      "hogyan": "Az őszi adócsomag 2027-től átalakítaná a katát (nem főfoglalkozásúaknak is, új tételes adó és bevételi keret). Ha elfogadták, nézd meg a NAV-on, változik-e, hogy a katás nem fizet cégautóadót, és frissítsd a sort forrással."
+      "hogyan": "Az új katát a 2026. évi LXXVI. törvény vezette be (Magyar Közlöny 2026/183., 2026. november 30.). A kisadózó a vállalkozói jövedelem szja-ja alól mentesül, így költséget nem számol el, és ezért cégautóadót sem fizet; a törvény mentességi listája (9. §) a cégautóadót külön nem említi. 2026. december 2-án a NAV még nem közölt erről tájékoztatót. Ha megjelent (NAV kata-füzet vagy a 31. füzet új kiadása), ellenőrizd, és tedd a forrást a „Melyik szabály vonatkozik rád?” táblázat feliratába."
     },
     {
       "id": "fedezetlensegi-dij",
@@ -152,7 +154,8 @@
       "mit": "A következő évi fedezetlenségi díjak",
       "hol": "data/szabalyok.json → fedezetlensegi.evek (évenként szemely, motor, egyeb, forras, kozzeteve)",
       "forras": "https://www.mnb.hu/",
-      "hogyan": "A MABISZ legkésőbb 45 nappal az év vége előtt közzéteszi, az MNB oldalán PDF-ben is megjelenik („A fedezetlenségi díj 20XX. évre érvényes mértékei”). Vedd fel új évként; a kalkulátor az évenkénti napokat magától a megfelelő évi díjjal számolja."
+      "hogyan": "A MABISZ legkésőbb 45 nappal az év vége előtt közzéteszi, az MNB oldalán PDF-ben is megjelenik („A fedezetlenségi díj 20XX. évre érvényes mértékei”). Vedd fel új évként; a kalkulátor az évenkénti napokat magától a megfelelő évi díjjal számolja.",
+      "utoljara": "2026-12-02"
     },
     {
       "id": "muszaki-dij",
@@ -160,7 +163,8 @@
       "mit": "A műszaki vizsga hatósági díjai és érvényességi szabálya",
       "hol": "data/szabalyok.json → muszaki (dijak, osszkerek_potdij, ervenyesseg, hatalyos)",
       "forras": "https://njt.jog.gov.hu/jogszabaly/2024-46-20-8X",
-      "hogyan": "Nézd meg a 46/2024. ÉKM rendelet 1. és 2. mellékletének hatályos szövegét és az 5/1990. KöHÉM rendelet 11. §-át. Ha változott, írd át a díjakat és a hatalyos dátumot."
+      "hogyan": "Nézd meg a 46/2024. ÉKM rendelet 1. és 2. mellékletének hatályos szövegét és az 5/1990. KöHÉM rendelet 11. §-át. Ha változott, írd át a díjakat és a hatalyos dátumot.",
+      "utoljara": "2026-12-02"
     },
     {
       "id": "gyorshajtas-birsag",
@@ -168,7 +172,8 @@
       "mit": "A gyorshajtási bírság összegei és a pontok",
       "hol": "data/szabalyok.json → gyorshajtas (csoportok, pontok)",
       "forras": "https://njt.jog.gov.hu/jogszabaly/2007-410-20-22",
-      "hogyan": "Nézd meg a 410/2007. Korm. rendelet 1. mellékletét és a 236/2000. Korm. rendelet 1/A. mellékletét. Ha változott, írd át a sávokat és a forrás dátumát."
+      "hogyan": "Nézd meg a 410/2007. Korm. rendelet 1. mellékletét és a 236/2000. Korm. rendelet 1/A. mellékletét. Ha változott, írd át a sávokat és a forrás dátumát.",
+      "utoljara": "2026-12-02"
     }
   ]
 }

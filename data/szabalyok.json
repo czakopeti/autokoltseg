@@ -70,8 +70,8 @@
     "eredetisegvizsgalat_min": 22950,
     "eredetisegvizsgalat_max": 27000,
     "forras": {
-      "nev": "47/2024. (XII. 6.) ÉKM rendelet (hatályos 2025. február 1-jétől)",
-      "url": "https://net.jogtar.hu/jogszabaly?docid=a2400047.eko"
+      "nev": "47/2024. (XII. 30.) ÉKM rendelet a közúti közlekedési igazgatási hatósági eljárások díjairól (hatályos 2025. február 1-jétől)",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2024-47-20-8X"
     },
     "eredetisegvizsgalat_savok": [
       {
@@ -91,16 +91,22 @@
       }
     ],
     "eredetiseg_forras": {
-      "nev": "Merkantil: hatósági díjak tájékoztató (eredetiségvizsgálat hatósági ára, 2025. február 1-jétől)",
-      "url": "https://merkantil.hu/static/merkantil/sw/file/Hatosagi_dijak_tajekoztato_20250311_v2.pdf",
-      "idoszak": "2025. február 1-jétől, egységes hatósági ár"
+      "nev": "47/2024. (XII. 30.) ÉKM rendelet 3. melléklet 2–4. sor: a személyautók előzetes eredetiségellenőrzésének díja",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2024-47-20-8X",
+      "idoszak": "2025. február 1-jétől; ellenőrizve: 2026. december 2."
     },
     "szarmazasellenorzes": 14715,
-    "rendszamtabla_par": 11500,
+    "rendszamtabla_par": 11475,
+    "forgalomba_helyezes_elotti_vizsgalat": 26700,
+    "vizsga_forras": {
+      "nev": "46/2024. (XII. 30.) ÉKM rendelet 1. melléklet 46. sor: M1 kategóriájú jármű (személygépkocsi) forgalomba helyezés előtti vizsgálata, környezetvédelmi felülvizsgálattal",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2024-46-20-8X",
+      "idoszak": "2026. január 1-jei szöveg; a vizsgaállomás saját munkadíja ezen felül"
+    },
     "behozott_forras": {
-      "nev": "Infostart: forgalomba helyezési díjak 2025-től (rendszámtábla 1 pár 11 500 Ft)",
-      "url": "https://infostart.hu/belfold/2025/03/07/8-milliardos-sarc-az-autosoknak",
-      "idoszak": "2025. március"
+      "nev": "47/2024. (XII. 30.) ÉKM rendelet 2. melléklet 2. sor (rendszámtábla, 1 pár) és 1. melléklet 9. sor (származásellenőrzés)",
+      "url": "https://njt.jog.gov.hu/jogszabaly/2024-47-20-8X",
+      "idoszak": "2025. február 1-jétől; ellenőrizve: 2026. december 2."
     }
   },
   "hataridok": {
@@ -326,9 +332,9 @@
           "alap": 28150,
           "hatvan_nap_utan": 96970
         },
-        "forras": "https://nemzetiutdij.hu/",
+        "forras": "https://nemzetimobilfizetes.gov.hu/?p=3283",
         "kozzeteve": "2026-11-06",
-        "megjegyzes": "A Magyar Közút 2026. november 6-án tette közzé; az augusztusi 1,3%-os infláció szerint, tízesre kerekítve. Az M1 regionális matrica ára nem változik."
+        "megjegyzes": "A Magyar Közút 2026. november 6-án tette közzé; az augusztusi 1,3%-os infláció szerint, tízesre kerekítve. Az M1 regionális matrica ára nem változik. A D1 díjakat a Nemzeti Mobilfizetési Zrt. hivatalos díjtáblája is így közli (ellenőrizve: 2026. december 2.)."
       }
     },
     "m1_varmegyek": [
@@ -348,6 +354,11 @@
         "nev": "Nemzeti Mobilfizetési Zrt.: e-matrica díjak (D1, 2026)",
         "url": "https://nmzrt.hu/en/services/e-vignette/e-matrica-fees.html",
         "idoszak": "2026. január 1-jétől"
+      },
+      {
+        "nev": "Nemzeti Mobilfizetési Zrt.: e-matrica díjak (D1, 2027)",
+        "url": "https://nemzetimobilfizetes.gov.hu/?p=3283",
+        "idoszak": "2027. január 1-jétől"
       },
       {
         "nev": "Nemzeti Útdíjfizetési Szolgáltató: e-matrica vásárlás",
@@ -485,22 +496,14 @@
     "minimalber": {
       "2026": 322800
     },
-    "cegauto_javaslat": {
+    "gjado_levonas_egy_auto": {
       "ev": 2027,
-      "benyujtva": "2026-10-27",
-      "allapot": "törvényjavaslat",
-      "kw_hatar": 120,
-      "pelda_250kw_felett_regi_ft": 204500,
-      "forrasok": [
-        {
-          "nev": "PKF: Őszi adócsomag, adóváltozások 2027 (2026. 10. 30.)",
-          "url": "https://pkf.hu/2026/10/30/oszi-adocsomag-adovaltozasok-2027/"
-        },
-        {
-          "nev": "Andersen: 2026-os őszi adócsomag, törvényjavaslat",
-          "url": "https://hu.andersen.com/hu/hirek/2026-os-oszi-adocsomag-torvenyjavaslat/"
-        }
-      ]
+      "leiras": "Gjt. 17/F. § (2027. január 1-jétől): a gépjárműadó adózónként csak egy, a negyedéves bevallásban megjelölt személyautó cégautóadójából vonható le.",
+      "forras": {
+        "nev": "2026. évi LXXX. törvény 56. §, a Gjt. új 17/F. §-a (Magyar Közlöny 2026/183., 2026. november 30.)",
+        "url": "https://magyarkozlony.hu/hivatalos-lapok/rxBwAVK3uWx1nZev87gM6b05d4785aee9/dokumentumok/30e8e8c2ca778b496b2092fb6e8ac5b0b5538606/letoltes",
+        "idoszak": "2027. január 1-jétől"
+      }
     },
     "forrasok": [
       {
@@ -806,6 +809,115 @@
             400
           ]
         }
+      },
+      "2027": {
+        "forras": "https://mabisz.hu/fedezetlensegi-dijak-2027/",
+        "kozzeteve": "2026-11-13",
+        "szemely": [
+          [
+            37,
+            1080,
+            1300
+          ],
+          [
+            50,
+            1320,
+            1580
+          ],
+          [
+            70,
+            1470,
+            1760
+          ],
+          [
+            100,
+            1770,
+            2120
+          ],
+          [
+            180,
+            2180,
+            2620
+          ],
+          [
+            null,
+            2360,
+            2830
+          ]
+        ],
+        "motor": [
+          [
+            12,
+            210,
+            250
+          ],
+          [
+            35,
+            320,
+            380
+          ],
+          [
+            70,
+            650,
+            780
+          ],
+          [
+            null,
+            870,
+            1040
+          ]
+        ],
+        "egyeb": {
+          "teher3500": [
+            1780,
+            2140
+          ],
+          "teher12000": [
+            3410,
+            4090
+          ],
+          "teher_nagy": [
+            8780,
+            10540
+          ],
+          "vontato": [
+            9360,
+            11230
+          ],
+          "mezogazdasagi": [
+            420,
+            500
+          ],
+          "potkocsi750": [
+            420,
+            500
+          ],
+          "potkocsi10000": [
+            420,
+            500
+          ],
+          "potkocsi_nagy": [
+            2690,
+            3230
+          ],
+          "lassu": [
+            410,
+            490
+          ],
+          "munkagep": [
+            420,
+            500
+          ],
+          "segedmotor": [
+            0,
+            0
+          ],
+          "negykereku_segedmotor": [
+            370,
+            440
+          ]
+        },
+        "megjegyzes": "A MABISZ 2026. november 13-án tette közzé (a bevezető mondatban elírásból „2026. évre” szerepel, a cím és a táblázat a 2027-es). Az MNB PDF-változata 2026. december 2-án még nem volt fent az MNB oldalán."
       }
     },
     "egyeb_nevek": {
@@ -823,6 +935,10 @@
       "negykereku_segedmotor": "Négykerekű segédmotoros kerékpár"
     },
     "forrasok": [
+      {
+        "nev": "MABISZ: 2027. évi fedezetlenségi díjak (2026. november 13.)",
+        "url": "https://mabisz.hu/fedezetlensegi-dijak-2027/"
+      },
       {
         "nev": "MNB: a fedezetlenségi díj 2026. évre érvényes mértékei",
         "url": "https://www.mnb.hu/letoltes/251114-feddij-tarifa-2026-pdf-mnb.pdf"

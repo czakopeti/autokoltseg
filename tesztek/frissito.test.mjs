@@ -53,6 +53,16 @@ test('cégautóadó-tábla', () => {
   assert.deepEqual(c.tabla[3], [102000, 77000, 51500]);
 });
 
+test('cégautóadó-tábla 2027-től hét sávval (2026. évi LXXX. törvény)', () => {
+  const sor = (n, a) => `<tr><td>${n}</td>${a.map((x) => `<td>${x.toLocaleString('fr-FR').replace(/\u202f/g, ' ')} Ft</td>`).join('')}</tr>`;
+  const t = [[39000, 20000, 17500], [51500, 25500, 20000], [77000, 51500, 25500], [116000, 87500, 58500], [131500, 99000, 66500], [172000, 129000, 86500], [204500, 154000, 103000]];
+  const nevek = ['0–50', '51–90', '91–120', '121–140', '141–180', '181–250', '250 felett'];
+  const html = `<h1>Cégautóadó 2027. évre</h1><table>${t.map((a, i) => sor(nevek[i], a)).join('')}</table>`;
+  const c = N.cegautoadoFeldolgoz(html);
+  assert.equal(c.tabla.length, 7);
+  assert.deepEqual(c.tabla, t);
+});
+
 import { esedekesek, utolsoEsedekesseg } from '../frissito/karbantartas.mjs';
 test('karbantartás: éves és egyszeri esedékesség', () => {
   assert.equal(utolsoEsedekesseg('--12-01', '2026-11-06'), '2025-12-01');
@@ -61,4 +71,15 @@ test('karbantartás: éves és egyszeri esedékesség', () => {
   const k = { teendok: [{ id: 'a', mikor: '--12-01', utoljara: '2026-11-06' }, { id: 'b', mikor: '2026-11-01', utoljara: null }, { id: 'c', mikor: '2026-11-01', utoljara: '2026-11-02' }] };
   assert.deepEqual(esedekesek(k, '2026-11-06').map((t) => t.id), ['b']);
   assert.deepEqual(esedekesek(k, '2026-12-02').map((t) => t.id), ['a', 'b']);
+});
+
+test('üzemanyagár: a következő évi, még üres NAV-oldal nem hiba, az aktuális évi igen', () => {
+  const ures = '<html><body><h1>2027-ben alkalmazható üzemanyagárak</h1><p>Az oldal hamarosan frissül.</p></body></html>';
+  assert.equal(N.uzemanyagFeldolgozHaVan(ures, { kovetkezoEv: true }), null);
+  assert.throws(() => N.uzemanyagFeldolgozHaVan(ures), /Nem található az üzemanyagár-táblázat/);
+  const csakFej = '<table><tr><th>2027.év</th><th>Ólmozatlan motorbenzin ESZ-95 (Ft/l)</th><th>Gázolaj (Ft/l)</th><th>Keverék (Ft/l)</th><th>LPG autógáz (Ft/l)</th><th>CNG autógáz (Ft/kg)</th></tr></table>';
+  assert.equal(N.uzemanyagFeldolgozHaVan(csakFej, { kovetkezoEv: true }), null);
+  // ha van ár, ugyanúgy feldolgozza
+  const jo = csakFej.replace('</table>', '<tr><td>január</td><td>650</td><td>720</td><td>700</td><td>370</td><td>900</td></tr></table>');
+  assert.deepEqual(N.uzemanyagFeldolgozHaVan(jo, { kovetkezoEv: true })[1], { benzin: 650, dizel: 720, keverek: 700, lpg: 370, cng: 900 });
 });

@@ -92,6 +92,17 @@ test('átírás összesen: alapértelmezett példa', () => {
   assert.equal(r.osszesen, 63750 + 24975 + 6000 + 6000 + 2000);
 });
 
+test('átírás: behozott autó hatósági díjai (47/2024. és 46/2024. ÉKM rendelet)', () => {
+  const r = S.atiras(adat, { ev: 2026, datum: '2026-12-02', kw: 85, gyartasiEv: 2019, hajtas: 'hagyomanyos', szerzes: 'vetel', behozott: true, osztaly: '15', elsoForgalom: '2019-05-01' });
+  assert.ok(!r.hiba, r.hiba);
+  const t = Object.fromEntries(r.tetelek.map((x) => [x.kulcs, x.ft]));
+  assert.equal(t.szarmazas, 14715);
+  assert.equal(t.rendszam, 11475);
+  assert.equal(t.vizsga, 26700);
+  const nem = S.atiras(adat, { ev: 2026, kw: 85, gyartasiEv: 2019, hajtas: 'hagyomanyos', szerzes: 'vetel', behozott: false });
+  assert.ok(!nem.tetelek.some((x) => ['szarmazas', 'rendszam', 'vizsga'].includes(x.kulcs)));
+});
+
 test('kilométertérítés: NAV 08. füzet példái és a korábbi oldal példája', () => {
   const p = S.kikuldetes(adat, { km: 200, uzemanyag: 'plugin', motor: 'benzin', cm3: 1500, ev: 2026, honap: 2 });
   assert.equal(p.osszesen, 9742);

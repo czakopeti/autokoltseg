@@ -133,7 +133,7 @@ export function atirasPanel(adat, r, b = {}) {
   // Az eredetiségvizsgálat egységes hatósági ár, a hengerűrtartalom szerint
   const ok = adat.szabalyok.okmanyok;
   const evSav = ok.eredetisegvizsgalat_savok?.find((x) => x.ft === Number(b.eredetisegDij ?? ok.eredetisegvizsgalat_alap));
-  for (const t of r.tetelek) h += tetel(t.nev, ftx(t.ft), { forras: 'hivatalos', forrasUrl: t.kulcs === 'illetek' ? adat.tetelek.illetek?.[b.ev]?.forras : t.kulcs === 'regado' ? adat.tetelek.regado_alap?.[b.ev]?.forras : t.kulcs === 'eredetiseg' ? ok.eredetiseg_forras?.url : t.kulcs === 'rendszam' ? ok.behozott_forras?.url : ok.forras?.url || '', al: t.kulcs === 'eredetiseg' && evSav ? `hatósági ár, ${evSav.nev}` : '' });
+  for (const t of r.tetelek) h += tetel(t.nev, ftx(t.ft), { forras: 'hivatalos', forrasUrl: t.kulcs === 'illetek' ? adat.tetelek.illetek?.[b.ev]?.forras : t.kulcs === 'regado' ? adat.tetelek.regado_alap?.[b.ev]?.forras : t.kulcs === 'eredetiseg' ? ok.eredetiseg_forras?.url : t.kulcs === 'rendszam' || t.kulcs === 'szarmazas' ? ok.behozott_forras?.url : t.kulcs === 'vizsga' ? ok.vizsga_forras?.url : ok.forras?.url || '', al: t.kulcs === 'eredetiseg' && evSav ? `hatósági ár, ${evSav.nev}` : t.kulcs === 'vizsga' ? 'hatósági díj, személyautóra; a vizsgaállomás munkadíja ezen felül' : '' });
   h += tetel('Összesen', ftx(r.osszesen), { cls: 'vegso' });
   h += '</ul>';
   h = jelekkel(h);
@@ -536,15 +536,11 @@ export function javitasPanel(adat, r) {
 }
 
 /* ---------- Vállalkozóknak: cégautóadó ---------- */
-/** Benyújtott, még el nem fogadott törvényjavaslat a cégautóadóról: figyelmeztetés a 2027-es számokhoz. */
-export function javaslatMegj(adat, ev, kw, levonas) {
-  const j = adat.szabalyok.vallalkozo?.cegauto_javaslat;
-  if (!j || j.allapot === 'elfogadva' || ev < j.ev) return '';
-  const r = [];
-  if (kw > j.kw_hatar) r.push(`a ${j.kw_hatar} kW feletti sávot négy sávra bontaná, és az erősebb autók tétele jelentősen nőne (a 250 kW feletti, régebbi besorolású autóké például havi ${ftx(j.pelda_250kw_felett_regi_ft)} lenne)`);
-  if (levonas) r.push(r.length ? 'a gépjárműadót pedig adózónként csak egy választott autónál engedné levonni' : 'a gépjárműadót adózónként csak egy választott autónál engedné levonni');
-  if (!r.length) return '';
-  return megjegyzes(`<strong>Változhat:</strong> a ${datumNapon(j.benyujtva)} benyújtott törvényjavaslat ${rag(j.ev, 'tól', 'től')} ${r.join(', ')}. Itt a NAV által közzétett ${j.ev}. évi tételekkel számolunk. Ha a javaslatot elfogadják, frissítjük.`, 'figyelem');
+/** 2027-től a gépjárműadó adózónként csak egy választott autó cégautóadójából vonható le (Gjt. 17/F. §). */
+export function levonasMegj(adat, ev, kw, levonas) {
+  const j = adat.szabalyok.vallalkozo?.gjado_levonas_egy_auto;
+  if (!j || ev < j.ev || !levonas) return '';
+  return megjegyzes(`${rag(j.ev, 'tól', 'től')} a gépjárműadó adózónként csak egy, választott személyautó cégautóadójából vonható le. Hogy melyikből, azt a negyedéves bevallásban kell megjelölni. Itt úgy számolunk, hogy ez az az autó. Ha a cégnek több autója van, a többinél nincs levonás.`);
 }
 const szazalek = (x) => `${String(Math.round(x * 1000) / 10).replace('.', ',')}%`;
 
@@ -557,7 +553,7 @@ export function cegautoadoPanel(adat, r) {
   if (r.mentes === 'phev') {
     const k = S.cegautoado(adat, { ev: r.ev + 1, kw: r.kw, osztaly: r.osztaly });
     return vegosszeg(`Cégautóadó, ${r.ev}`, 0, `A 2025. január 1. előtt forgalomba helyezett plug-in hibrid ${r.ev}. december 31-ig mentes.`)
-      + (k.hiba ? '' : megjegyzes(`${rag(k.ev, 'tól', 'től')} fizetni kell: ${CEG_SAVOK_HU(k.sav)} havonta ${ftx(k.havi)}, évente ${ftx(k.teljes)}, amiből a gépjárműadó levonható.`) + javaslatMegj(adat, k.ev, k.kw, 1));
+      + (k.hiba ? '' : megjegyzes(`${rag(k.ev, 'tól', 'től')} fizetni kell: ${savHu(k.savNev)} havonta ${ftx(k.havi)}, évente ${ftx(k.teljes)}, amiből a gépjárműadó levonható.`) + levonasMegj(adat, k.ev, k.kw, 1));
   }
   const al = r.honapok === 12
     ? `Negyedévente nagyjából ${ftx(r.negyedev)}, mindig a negyedévet követő hónap 20-áig.`
@@ -565,7 +561,7 @@ export function cegautoadoPanel(adat, r) {
     : `${r.honapok} hónapra, a vételt követő hónaptól.`;
   let h = vegosszeg(`Cégautóadó, ${r.ev}`, r.fizetendo, al);
   h += '<ul class="tetelek">';
-  h += tetel('Havi tétel', ftx(r.havi), { forras: 'hivatalos', forrasUrl: r.forras, al: `${CEG_SAVOK_HU(r.sav)}, ${r.osztalyNev}${r.kozzeteve ? `. NAV, közzétéve ${datumHu(r.kozzeteve)}` : ''}` });
+  h += tetel('Havi tétel', ftx(r.havi), { forras: 'hivatalos', forrasUrl: r.forras, al: `${savHu(r.savNev)}, ${r.osztalyNev}${r.kozzeteve ? (r.forrasNev ? `. Kihirdetve ${datumHu(r.kozzeteve)}` : `. NAV, közzétéve ${datumHu(r.kozzeteve)}`) : ''}` });
   h += tetel(r.honapok === 12 ? 'Egész évre' : `${r.honapok} hónapra`, ftx(r.teljes), { forras: 'sajat', al: `${ftx(r.havi)} × ${r.honapok}` });
   if (r.gj) h += tetel('Levonható gépjárműadó', `−${ftx(r.levonas)}`, { cls: 'levonas', forras: 'hivatalos', al: r.gj.mentes ? 'az autó mentes a gépjárműadó alól' : r.valtozas === 'uj' ? `a forgalomba helyezést követő ${r.honapok} hónapra` : r.valtozas === 'eladta' ? `az éves ${ftx(r.gj.fizetendo)}-ból ${r.honapok} hónapra` : `éves gépjárműadó: ${ftx(r.gj.fizetendo)}` });
   h += tetel('Fizetendő', ftx(r.fizetendo), { cls: 'vegso' });
@@ -574,15 +570,16 @@ export function cegautoadoPanel(adat, r) {
   if (r.valtozas === 'hasznalt') h += megjegyzes('Használtan vett autónál az idei gépjárműadót az eladó fizeti, mert január 1-jén ő szerepelt a nyilvántartásban. Ezért ebben az évben nincs mit levonni, jövőre már igen.');
   else if (!r.gj) h += megjegyzes('Add meg a gyártási évet is, és levonjuk a gépjárműadót. Ugyanarra az autóra, ugyanazokra a hónapokra befizetett gépjárműadó levonható a cégautóadóból.');
   h += megjegyzes(`Bevallás és befizetés negyedévente, a negyedévet követő hónap 20-áig: ${r.ev}. április 20., július 20., október 20. és ${r.ev + 1}. január 20.${r.levonas ? ' A gépjárműadó csak akkor vonható le, ha határidőben befizették.' : ''}`);
-  h += javaslatMegj(adat, r.ev, r.kw, r.levonas);
+  h += levonasMegj(adat, r.ev, r.kw, r.levonas);
   const kov = adat.tetelek.cegautoado[r.ev + 1];
   if (kov) {
-    h += megjegyzes(`${rag(r.ev + 1, 'ban', 'ben')} a NAV közzétett tétele erre az autóra havonta ${ftx(kov.tabla[r.sav][r.oszlop])} (közzétéve ${datumHu(kov.kozzeteve)}).`);
-    h += javaslatMegj(adat, r.ev + 1, r.kw, 0);
+    const kk = S.cegautoado(adat, { ev: r.ev + 1, kw: r.kw, osztaly: r.osztaly });
+    if (!kk.hiba && !kk.mentes) h += megjegyzes(`${rag(r.ev + 1, 'ban', 'ben')} a tétel erre az autóra havonta ${ftx(kk.havi)} (${savHu(kk.savNev)}; ${kov.forras_nev ? 'kihirdetve' : 'a NAV közzétette'} ${datumHu(kov.kozzeteve)}).`);
+    h += levonasMegj(adat, r.ev + 1, r.kw, r.levonas);
   }
   return jelekkel(h);
 }
-const CEG_SAVOK_HU = (sav) => ['legfeljebb 50 kW', '51–90 kW', '91–120 kW', '120 kW felett'][sav];
+const savHu = (nev) => (nev === '0–50 kW' ? 'legfeljebb 50 kW' : nev);
 
 /* ---------- Vállalkozóknak: cégautó vagy saját autó ---------- */
 export function cegautoPanel(adat, r) {
@@ -616,7 +613,7 @@ export function cegautoPanel(adat, r) {
       : `Ugyanekkora éves futással és költséggel: ha a futásodból évente legalább <strong>${fmt(r.kmFordulo)} km</strong> üzleti út, a saját autó, ha kevesebb, a cégautó jön ki olcsóbban. Ha az üzleti utak miatt összesen is többet mész, a nagyobb üzemanyag- és szervizköltséget is írd be.`);
   } else h += megjegyzes('Add meg a hengerűrtartalmat is, és kiszámoljuk, hány km üzleti út felett éri meg a saját autó.');
   h += `<p class="igy">A mérce: 100 Ft céges nyereségből osztalékként <strong>${String(Math.round(r.r * 1000) / 10).replace('.', ',')} Ft</strong> jut hozzád (${adat.szabalyok.vallalkozo.tao_kulcs * 100}% társasági adó, utána ${adat.szabalyok.vallalkozo.osztalek_szja * 100}% szja${r.szocho ? ` és ${adat.szabalyok.vallalkozo.szocho * 100}% szocho` : ''}). Amit a cég az autóra költ, azt ezen az arányon számoljuk át a te pénzedre.</p>`;
-  h += javaslatMegj(adat, r.ev, r.kw, r.ca.levonas);
+  h += levonasMegj(adat, r.ev, r.kw, r.ca.levonas);
   h += megjegyzes('Nem számoljuk: az áfát (cégautónál egyes tételek áfájának egy része visszaigényelhető lehet), a kisvállalati adót (kiva), a veszteséges céget és a vételárba kötött pénz kamatát. A munkába járás nem üzleti út. Mielőtt döntesz, beszéld meg a könyvelőddel.');
   return jelekkel(h);
 }

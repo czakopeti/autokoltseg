@@ -39,5 +39,12 @@ test('a JSON-ból számolt gépjárműadó és illeték egyezik a kalkulátorral
       assert.equal(t.ft_per_kw, adat.tetelek.illetek[ev].tabla[S.illetekSor(kw)][S.illetekOszlop(kor)], `${ev}, ${kw} kW, ${kor} év`);
     }
   }
-  for (const e of Object.values(j['cegautoado.json'].evek)) assert.equal(e.tetelek.length, 12);
+  for (const [ev, e] of Object.entries(j['cegautoado.json'].evek)) {
+    assert.equal(e.tetelek.length, adat.tetelek.cegautoado[ev].tabla.length * 3);
+    for (const kw of [1, 50, 51, 90, 91, 120, 121, 140, 141, 180, 181, 250, 251, 400]) for (const [osztaly, o] of Object.entries(S.CEG_OSZTALYOK)) {
+      if (o.mentes) continue;
+      const t = e.tetelek.filter((x) => kw >= x.kw_tol && (x.kw_ig === null || kw <= x.kw_ig))[o.oszlop];
+      assert.equal(t.ft_per_honap, S.cegautoado(adat, { ev: Number(ev), kw, osztaly }).havi, `${ev}, ${kw} kW, ${osztaly}`);
+    }
+  }
 });

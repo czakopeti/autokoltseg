@@ -90,8 +90,8 @@
       ]
     },
     "2027": {
-      "kozzeteve": "2026-10-19",
-      "forras": "https://nav.gov.hu/ugyfeliranytu/adokulcsok_jarulekmertekek/valorizalt-adomertekek/cegautoado",
+      "kozzeteve": "2026-11-30",
+      "forras": "https://magyarkozlony.hu/hivatalos-lapok/rxBwAVK3uWx1nZev87gM6b05d4785aee9/dokumentumok/30e8e8c2ca778b496b2092fb6e8ac5b0b5538606/letoltes",
       "tetelek": [
         {
           "kw_tol": 0,
@@ -149,21 +149,75 @@
         },
         {
           "kw_tol": 121,
+          "kw_ig": 140,
+          "osztaly": "0–4",
+          "ft_per_honap": 116000
+        },
+        {
+          "kw_tol": 121,
+          "kw_ig": 140,
+          "osztaly": "6–10",
+          "ft_per_honap": 87500
+        },
+        {
+          "kw_tol": 121,
+          "kw_ig": 140,
+          "osztaly": "5; 14–15",
+          "ft_per_honap": 58500
+        },
+        {
+          "kw_tol": 141,
+          "kw_ig": 180,
+          "osztaly": "0–4",
+          "ft_per_honap": 131500
+        },
+        {
+          "kw_tol": 141,
+          "kw_ig": 180,
+          "osztaly": "6–10",
+          "ft_per_honap": 99000
+        },
+        {
+          "kw_tol": 141,
+          "kw_ig": 180,
+          "osztaly": "5; 14–15",
+          "ft_per_honap": 66500
+        },
+        {
+          "kw_tol": 181,
+          "kw_ig": 250,
+          "osztaly": "0–4",
+          "ft_per_honap": 172000
+        },
+        {
+          "kw_tol": 181,
+          "kw_ig": 250,
+          "osztaly": "6–10",
+          "ft_per_honap": 129000
+        },
+        {
+          "kw_tol": 181,
+          "kw_ig": 250,
+          "osztaly": "5; 14–15",
+          "ft_per_honap": 86500
+        },
+        {
+          "kw_tol": 251,
           "kw_ig": null,
           "osztaly": "0–4",
-          "ft_per_honap": 102000
+          "ft_per_honap": 204500
         },
         {
-          "kw_tol": 121,
+          "kw_tol": 251,
           "kw_ig": null,
           "osztaly": "6–10",
-          "ft_per_honap": 77000
+          "ft_per_honap": 154000
         },
         {
-          "kw_tol": 121,
+          "kw_tol": 251,
           "kw_ig": null,
           "osztaly": "5; 14–15",
-          "ft_per_honap": 51500
+          "ft_per_honap": 103000
         }
       ]
     }

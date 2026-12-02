@@ -22,7 +22,8 @@ async function uzemanyag() {
     let html = null, url = null;
     for (const x of N.uzemanyagUrlek(e)) { html = await N.letolt(x); if (html) { url = x; break; } }
     if (!html) { if (e === ev) throw new Error(`Nem érhető el a NAV ${e}. évi üzemanyagár-oldala.`); continue; }
-    const tabla = N.uzemanyagFeldolgoz(html);
+    const tabla = N.uzemanyagFeldolgozHaVan(html, { kovetkezoEv: e !== ev });
+    if (!tabla) { naplo(`A NAV ${e}. évi üzemanyagár-oldalán még nincs ár.`); continue; }
     u.evek[e] ??= {};
     for (const [h, ertek] of Object.entries(tabla)) {
       const regi = u.evek[e][h];
@@ -75,8 +76,12 @@ async function tetelek() {
       const c = N.cegautoadoFeldolgoz(html);
       if (!t.cegautoado[c.ev]) {
         const minta = t.cegautoado[c.ev - 1] || Object.values(t.cegautoado).pop();
-        t.cegautoado[c.ev] = { oszlopok: minta.oszlopok, sorok: minta.sorok, tabla: c.tabla, kozzeteve: ma, forras: N.tetelUrlek.cegautoado()[0], automatikus: true };
-        valt.push(`cégautóadó ${c.ev}`);
+        if (minta.tabla.length !== c.tabla.length) {
+          jelzesek.push(`A NAV ${c.ev}. évi cégautóadó-táblázatában ${c.tabla.length} sáv van, az előző évben ${minta.tabla.length}. Kézzel kell felvenni (data/tetelek.json, hatarok és sorok).`);
+        } else {
+          t.cegautoado[c.ev] = { oszlopok: minta.oszlopok, sorok: minta.sorok, ...(minta.hatarok ? { hatarok: minta.hatarok } : {}), tabla: c.tabla, kozzeteve: ma, forras: N.tetelUrlek.cegautoado()[0], automatikus: true };
+          valt.push(`cégautóadó ${c.ev}`);
+        }
       } else if (JSON.stringify(t.cegautoado[c.ev].tabla) !== JSON.stringify(c.tabla)) {
         // Ha a NAV utólag más táblázatot közöl (pl. új teljesítménysávok), nem írjuk felül vakon: kézi ellenőrzés kell.
         jelzesek.push(`A NAV ${c.ev}. évi cégautóadó-táblázata eltér a tárolttól. Lehet, hogy új teljesítménysávok jöttek (lásd karbantartas.json: cegautoado-2027-javaslat). Kézzel kell frissíteni a data/tetelek.json-t és a sávokat.`);

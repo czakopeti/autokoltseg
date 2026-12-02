@@ -16,7 +16,19 @@ test('cégautóadó: a NAV táblázata szerinti havi tétel, sávhatárokkal', (
   assert.equal(h(121, 'regi'), 101000);
   assert.equal(h(85, 'euro56', 2027), 20000);
   assert.equal(h(110, 'euro56', 2027), 25500);
-  assert.equal(h(150, 'regi', 2027), 102000);
+  // 2027-től a 120 kW feletti sáv négyfelé bomlik (2026. évi LXXX. törvény 3. melléklet)
+  assert.equal(h(120, 'regi', 2027), 77000);
+  assert.equal(h(121, 'regi', 2027), 116000);
+  assert.equal(h(140, 'euro34', 2027), 87500);
+  assert.equal(h(141, 'euro56', 2027), 66500);
+  assert.equal(h(150, 'regi', 2027), 131500);
+  assert.equal(h(180, 'hibrid', 2027), 66500);
+  assert.equal(h(181, 'euro34', 2027), 129000);
+  assert.equal(h(250, 'regi', 2027), 172000);
+  assert.equal(h(251, 'regi', 2027), 204500);
+  assert.equal(h(400, 'euro56', 2027), 103000);
+  assert.equal(S.cegautoado(adat, { ev: 2027, kw: 150, osztaly: 'euro56' }).savNev, '141–180 kW');
+  assert.equal(S.cegautoado(adat, { ev: 2026, kw: 150, osztaly: 'euro56' }).savNev, '120 kW felett');
 });
 
 test('cégautóadó: a gépjárműadó levonása és a negyedévek', () => {
@@ -47,7 +59,7 @@ test('cégautóadó: a gépjárműadó levonása és a negyedévek', () => {
 test('cégautóadó: villanyautó és régi plug-in hibrid', () => {
   assert.equal(S.cegautoado(adat, { ev: 2026, kw: 150, osztaly: 'villany' }).fizetendo, 0);
   assert.equal(S.cegautoado(adat, { ev: 2026, kw: 135, osztaly: 'phev', phevRegi: true }).mentes, 'phev');
-  assert.equal(S.cegautoado(adat, { ev: 2027, kw: 135, osztaly: 'phev', phevRegi: true }).havi, 51500);
+  assert.equal(S.cegautoado(adat, { ev: 2027, kw: 135, osztaly: 'phev', phevRegi: true }).havi, 58500);
   assert.equal(S.cegautoado(adat, { ev: 2026, kw: 135, osztaly: 'phev' }).havi, 51000);
 });
 
