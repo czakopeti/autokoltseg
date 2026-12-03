@@ -1,15 +1,15 @@
 {
-  "utolso_ellenorzes": "2026-11-30T16:41",
+  "utolso_ellenorzes": "2026-12-03T04:58",
   "uzemanyag": {
-    "ok": false,
-    "uzenet": "az ellenőrzés hibát jelzett, a korábbi adat érvényes"
+    "ok": true,
+    "uzenet": "legfrissebb: 2026. december"
   },
   "tetelek": {
     "ok": true,
     "uzenet": "ismert évek: 2026, 2027"
   },
   "figyelmeztetesek": [
-    "Üzemanyagár: Nem található az üzemanyagár-táblázat (benzin és gázolaj oszloppal)."
+    "A NAV 2027. évi cégautóadó-táblázata eltér a tárolttól. Lehet, hogy új teljesítménysávok jöttek (lásd karbantartas.json: cegautoado-2027-javaslat). Kézzel kell frissíteni a data/tetelek.json-t és a sávokat."
   ],
-  "utolso_futas": "2026-12-01T23:48"
+  "utolso_futas": "2026-12-03T04:58"
 }
