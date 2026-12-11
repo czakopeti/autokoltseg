@@ -1,6 +1,6 @@
 // Az elszámolás (eredmény) HTML-je. Ugyanezt használja az építő (a HTML-ben már benne van a szám)
 // és a böngésző (élő számolás), így a kettő nem térhet el.
-import * as S from './szamitas.js?v=0f77fb5f';
+import * as S from './szamitas.js?v=9bbc8dc7';
 
 const nf = new Intl.NumberFormat('hu-HU', { useGrouping: 'always' });
 export const fmt = (n) => nf.format(Math.round(n));
@@ -328,6 +328,7 @@ export function osszehasonlitasPanel(adat, r, { szeles = 640 } = {}) {
     const reszek = [];
     if (vanUz) reszek.push(`benzin ${fmt(f.benzin)} Ft/l, dízel ${fmt(f.dizel)} Ft/l ${jel('hivatalos')}`);
     if (vanVillany) reszek.push(`otthoni áram átlagosan ${tized(r.autok.find((x) => x.otthoniAr)?.otthoniAr || f.aram_piaci, 1)} Ft/kWh, nyilvános töltő ${fmt(f.tolto)} Ft/kWh ${jel('becsles')}`);
+    reszek.push(r.autok.some((x) => x.kor) ? r.autok.map((x) => `${esc(x.nev)} ${x.kor ? `${x.gyartasiEv}-es, ${x.kor} éves` : 'új'}`).join(', ') : 'mindkét autó új (használtnál add meg a gyártási évet)');
     reszek.push(`értékvesztés ${r.sajatEladas?.every(Boolean) ? 'a megadott eladási árakból ' + jel('sajat') : 'a DAT és a KSH átlagaiból ' + jel('becsles')}`);
     h += `<p class="felteves-sor"><strong>Ezekkel számoltunk:</strong> ${reszek.join('; ')}. Az „Árak és feltevések” résznél átírhatod őket.</p>`;
   }

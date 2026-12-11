@@ -1,7 +1,7 @@
 // Böngészős réteg: menü, űrlapok, élő elszámolás, mentett autó (csak kérésre), megosztható link, grafikon.
 // Szerverre csak az megy, amit a látogató a visszajelzés-dobozban maga elküld.
-import * as S from './szamitas.js?v=0f77fb5f';
-import * as M from './megjelenites.js?v=0f77fb5f';
+import * as S from './szamitas.js?v=9bbc8dc7';
+import * as M from './megjelenites.js?v=9bbc8dc7';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -253,7 +253,7 @@ const KALK = {
     const auto = (p) => {
       const h = e[`${p}_hajtas`] || 'benzin';
       return {
-        nev: e[`${p}_nev`] || (p === 'a' ? 'Egyik autó' : 'Másik autó'), hajtas: h, ar: szam(e[`${p}_ar`]), kw: szam(e[`${p}_kw`]),
+        nev: e[`${p}_nev`] || (p === 'a' ? 'Egyik autó' : 'Másik autó'), hajtas: h, ar: szam(e[`${p}_ar`]), kw: szam(e[`${p}_kw`]), gyartasiEv: szam(e[`${p}_gyartasiEv`]),
         fogyasztas: h === 'elektromos' ? szam(e[`${p}_kwh`]) : szam(e[`${p}_fogyasztas`]), kwh: szam(e[`${p}_kwh`]), villanyArany: szam(e[`${p}_villanyArany`]) || 0,
         szerviz: szam(e[`${p}_szerviz`]) || 0, biztositas: szam(e[`${p}_biztositas`]) || 0, eladasiAr: szam(e[`${p}_eladasiAr`]) || 0,
       };

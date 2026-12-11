@@ -381,7 +381,8 @@ export const cegSavok = (t) => t?.sorok || CEG_SAVOK;
 
 /**
  * Két (vagy több) autó teljes költsége az évek során.
- * b: { km, evek, ceges, autok: [{ nev, hajtas, ar, fogyasztas, kwh, villanyArany, kw, szerviz, biztositas, eladasiAr }], f: feltevések, ev }
+ * b: { km, evek, ceges, autok: [{ nev, hajtas, ar, gyartasiEv, fogyasztas, kwh, villanyArany, kw, szerviz, biztositas, eladasiAr }], f: feltevések, ev }
+ * gyartasiEv: ha üres, új autóval számolunk; használtnál az illeték, a gépjárműadó és az értékvesztés is a korától függ.
  */
 export function osszehasonlitas(adat, b) {
   const km = Number(b.km), N = Number(b.evek);
@@ -395,7 +396,12 @@ export function osszehasonlitas(adat, b) {
     if (!(Number(a.fogyasztas) > 0) && !(a.hajtas === 'plugin' && Number(a.kwh) > 0)) return { hiba: `${nev}: add meg a fogyasztást.` };
     const gjH = a.hajtas === 'elektromos' ? 'elektromos' : a.hajtas === 'plugin' ? 'plugin' : 'hagyomanyos';
     const ilH = a.hajtas === 'benzin' || a.hajtas === 'dizel' ? 'hagyomanyos' : a.hajtas;
-    const ill = illetek(adat, { ev: b.ev, kw, gyartasiEv: b.ev, hajtas: ilH, szerzes: 'vetel' }).osszeg;
+    const gy0 = Number(a.gyartasiEv);
+    if (gy0 && (gy0 < 1950 || gy0 > b.ev)) return { hiba: `${nev}: a gyártási év ${b.ev}-nél nem lehet későbbi.` };
+    const gy = gy0 || b.ev, kor = b.ev - gy;
+    const ill = illetek(adat, { ev: b.ev, kw, gyartasiEv: gy, hajtas: ilH, szerzes: 'vetel' }).osszeg;
+    // Használt autó: a mostani értékéhez képest annyit veszít, amennyit egy ilyen korú autó a következő években szokott
+    const ertekKor = (t) => (ar * ertekNEvMulva(1, a.hajtas, kor + t, b.f)) / ertekNEvMulva(1, a.hajtas, kor, b.f);
     const en = energiaEv(a, km, b.f);
     const fix = (Number(a.szerviz) || 0) + (Number(a.biztositas) || 0);
     const evek = [];
@@ -405,7 +411,7 @@ export function osszehasonlitas(adat, b) {
     for (let t = 0; t < N; t++) {
       const ev = b.ev + t;
       const tetelEv = Math.min(ev, utolso);
-      const gjr = gepjarmuado(adat, { ev: tetelEv, kw, gyartasiEv: b.ev - (ev - tetelEv), hajtas: gjH });
+      const gjr = gepjarmuado(adat, { ev: tetelEv, kw, gyartasiEv: gy - (ev - tetelEv), hajtas: gjH });
       const gj = gjr.hiba ? 0 : gjr.fizetendo;
       let ceg = 0;
       if (b.ceges && a.hajtas !== 'elektromos') {
@@ -415,12 +421,12 @@ export function osszehasonlitas(adat, b) {
       gjOssz += gj; cegOssz += ceg;
       evek.push({ ev, gj, ceg, energia: en.ft, fix });
     }
-    const eladas = Number(a.eladasiAr) > 0 ? Number(a.eladasiAr) : ertekNEvMulva(ar, a.hajtas, N, b.f);
+    const eladas = Number(a.eladasiAr) > 0 ? Number(a.eladasiAr) : ertekKor(N);
     // Havi lépésű halmozott költség a grafikonhoz és a megtérüléshez
     const havi = [];
     let halmozott = ill, hozam = 0;
     const r = Number(b.hozam) > 0 ? Number(b.hozam) / 100 / 12 : 0;
-    const ertekHo = (m) => (Number(a.eladasiAr) > 0 && N > 0 ? ar - (ar - eladas) * (m / (N * 12)) : ertekNEvMulva(ar, a.hajtas, m / 12, b.f));
+    const ertekHo = (m) => (Number(a.eladasiAr) > 0 && N > 0 ? ar - (ar - eladas) * (m / (N * 12)) : ertekKor(m / 12));
     for (let m = 0; m <= N * 12; m++) {
       if (m > 0) {
         const y = evek[Math.min(N - 1, Math.floor((m - 1) / 12))];
@@ -437,7 +443,7 @@ export function osszehasonlitas(adat, b) {
     const adok = ill + gjOssz + cegOssz;
     const osszesen = ertekvesztes + energia + fixOssz + adok + hozam;
     eredm.push({
-      nev, hajtas: a.hajtas, ar, eladas, ertekvesztes, energia, fixOssz, adok, ill, gjOssz, cegOssz, hozam, osszesen,
+      nev, hajtas: a.hajtas, ar, gyartasiEv: gy, kor, eladas, ertekvesztes, energia, fixOssz, adok, ill, gjOssz, cegOssz, hozam, osszesen,
       ftKm: osszesen / (km * N), havi, energiaHavi: en.ft / 12, kwhEv: en.kwh, literEv: en.liter, otthoniAr: en.otthoniAr,
       szaz: en.ft / km * 100,
       futoHavi: (en.ft + fix + (evek[0]?.gj || 0) + (evek[0]?.ceg || 0)) / 12,
