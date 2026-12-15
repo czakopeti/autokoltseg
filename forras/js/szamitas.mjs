@@ -1263,3 +1263,61 @@ export function gyorshajtas(adat, b) {
   if (si === -1) return { korlat, mert, tullepes, csoport: ci, birsag: 0, pont: 0, sav: null, kovetkezo, minimum: cs.savok[0][0] };
   return { korlat, mert, tullepes, csoport: ci, birsag: cs.savok[si][2], pont: g.pontok[si], sav: si, savTol: cs.savok[si][0], savIg: cs.savok[si][1], kovetkezo, minimum: cs.savok[0][0] };
 }
+
+/* ---------------- Km-óra ellenőrző (a JSZP-ből bemásolt óraállásokból) ---------------- */
+/**
+ * Bemásolt szövegből kiszedi a dátum + km párokat. Soronként egy bejegyzés; a dátum lehet 2021.03.15, 2021-03-15 vagy 2021. 03. 15.,
+ * a km a sorban a dátum utáni legnagyobb szám (szóközös ezres tagolással is). A fejlécet és a nem értelmezhető sorokat kihagyja.
+ */
+export function kmSorokBeolvas(szoveg) {
+  const sorok = [], hibasak = [];
+  String(szoveg || '').split(/\r?\n/).forEach((s, i) => {
+    const t = s.trim();
+    if (!t) return;
+    const dm = t.match(/(\d{4})\s*[.\-/]\s*(\d{1,2})\s*[.\-/]\s*(\d{1,2})\.?/);
+    if (!dm) { if (/\d/.test(t)) hibasak.push(i + 1); return; }
+    const datum = datumBe(`${dm[1]}.${dm[2]}.${dm[3]}`);
+    // a dátum utáni rész számai; az ezres tagolás (szóköz, pont, nem törő szóköz) összevonva
+    const maradek = t.slice(dm.index + dm[0].length).replace(/(\d)[\s  .](?=\d{3}\b)/g, '$1');
+    const szamok = (maradek.match(/\d+/g) || []).map(Number).filter((n) => n >= 0 && n < 3000000);
+    if (!datum || !szamok.length) { hibasak.push(i + 1); return; }
+    sorok.push({ datum, km: Math.max(...szamok) });
+  });
+  return { sorok, hibasak };
+}
+
+/**
+ * b: { sorok: [{datum, km}], hirdetett: km, ma: 'YYYY-MM-DD' }
+ * Visszaad: rendezett bejegyzések, évi átlag, visszaesések, nagy hézagok, a mai napra becsült óraállás és a hirdetett km eltérése.
+ */
+export function kmEllenorzes(b) {
+  const sorok = [...(b.sorok || [])].filter((x) => x.datum && Number.isFinite(x.km)).sort((x, y) => (x.datum < y.datum ? -1 : x.datum > y.datum ? 1 : x.km - y.km));
+  if (sorok.length < 2) return { hiba: 'Legalább két óraállás kell dátummal (a JSZP-ben a futásteljesítmény adatoknál találod).' };
+  const ev = (a, c) => napKulonbseg(a, c) / 365.25;
+  const visszaesesek = [], hezagok = [];
+  for (let i = 1; i < sorok.length; i++) {
+    const e = sorok[i - 1], u = sorok[i];
+    if (u.km < e.km) visszaesesek.push({ tol: e, ig: u, kulonbseg: e.km - u.km });
+    const t = ev(e.datum, u.datum);
+    if (t > 3) hezagok.push({ tol: e, ig: u, ev: t });
+  }
+  const elso = sorok[0], utolso = sorok[sorok.length - 1];
+  const evek = ev(elso.datum, utolso.datum);
+  const max = Math.max(...sorok.map((x) => x.km));
+  // Évi átlag: a legnagyobb rögzített óraállásig (egy visszatekerés ne húzza le)
+  const maxSor = sorok.find((x) => x.km === max);
+  const atlagEvek = ev(elso.datum, maxSor.datum);
+  const eviAtlag = atlagEvek > 0.25 ? (max - elso.km) / atlagEvek : null;
+  // Mára becsült óraállás: a legnagyobb rögzített érték + az évi átlag az óta eltelt időre
+  const ota = b.ma ? Math.max(0, ev(maxSor.datum, b.ma)) : 0;
+  const becsult = eviAtlag != null ? Math.round(max + eviAtlag * ota) : null;
+  const hirdetett = Number(b.hirdetett) > 0 ? Number(b.hirdetett) : null;
+  let itelet = 'rendben';
+  if (visszaesesek.length || (hirdetett != null && hirdetett < max)) itelet = 'visszatekert';
+  else if (hirdetett != null && becsult != null && hirdetett < becsult * 0.85 && becsult - hirdetett > 10000) itelet = 'gyanus';
+  return {
+    sorok, elso, utolso, evek, max, eviAtlag, becsult, ota, hirdetett, visszaesesek, hezagok, itelet,
+    hirdetettAlatt: hirdetett != null && hirdetett < max ? max - hirdetett : 0,
+    elteresBecsulttol: hirdetett != null && becsult != null ? becsult - hirdetett : null,
+  };
+}

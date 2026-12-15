@@ -17,6 +17,7 @@ export const MENU = [
  */
 export const CSOPORTOK = [
   { id: 'vasarlas', cim: 'Autót veszel vagy eladsz', bevezeto: 'Mennyibe kerül valójában az autó, amelyiket kinézted, és mi kell az adásvételhez.', elemek: [
+    ['auto-eloelet-lekerdezes/', 'Előélet és km-óra', 'Ingyen a JSZP-n, visszatekerés-ellenőrzővel'],
     ['atirasi-illetek-kalkulator/', 'Átírás', 'Illeték, vizsgálat, okmányok', 'Átírási illeték és költségek'],
     ['benzin-vagy-villany/', 'Benzin vagy villany', 'Két autó teljes költsége, megtérülés'],
     ['autohitel-kalkulator/', 'Autóhitel', 'Törlesztő és az autó valódi költsége'],

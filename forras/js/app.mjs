@@ -154,6 +154,7 @@ const MINTAK = {
   fenntartas: { adat: { ...ALAP, fogyasztas: '6,5', km: '15000', biztositas: '150000', szerviz: '120000', gumi: '40000', ertek: '4500000' }, leiras: 'egy 2019-es, 85 kW-os benzines autó, 4,5 millió forintot ér, évi 15 000 km' },
   phev: { adat: { kw: '135', gyartasiEv: '2022', regi: true, zold: true, parkolasHavi: '15000' }, leiras: 'egy 2022-es, 135 kW-os, zöld rendszámos plug-in hibrid, amellyel havonta 15 000 forint parkolást spórolsz Budapesten' },
   matrica: { adat: { napi: '3', tiznapos: '1', varmegyek: '1' }, leiras: 'évente három egynapos és egy tíznapos út, és rendszeres autópályázás egy vármegyében', kerd: 'Írd be a saját útjaidat, és a minta helyett azzal számolunk.' },
+  kmora: { adat: { sorok: '2012.12.19 305 678 km\n2014.12.19 335 245 km\n2016.12.09 359 550 km\n2018.12.21 281 546 km' }, leiras: 'egy újságcikkben bemutatott autó valódi JSZP-adatai', kerd: 'Másold be a saját autód óraállásait, és a minta helyett azzal számolunk.' },
   muszaki: { adat: { elsoEv: String(new Date().getFullYear() - 4) }, leiras: `egy ${new Date().getFullYear() - 4}-ben először forgalomba helyezett személyautó, mai vizsgával`, kerd: 'Írd be a saját autódat, és a minta helyett azzal számolunk.' },
   fedezetlen: (adat) => {
     const evek = Object.keys(adat.szabalyok.fedezetlensegi.evek).map(Number).sort((x, y) => x - y);
@@ -277,6 +278,12 @@ const KALK = {
     if (!utak.length) return M.utnyLap(adat, fej, null);
     const r = S.utnyilvantartas(adat, { uzemanyag: e.uzemanyag, motor: e.motor, cm3: e.cm3, utak });
     return r.hiba ? M.utnyLap(adat, fej, null, r.hiba) : M.utnyLap(adat, fej, r);
+  },
+  kmora: (adat, e) => {
+    if (ures(e, ['sorok', 'hirdetett'])) return mintaval('kmora', adat, e);
+    const ma = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Budapest' }).format(new Date());
+    const { sorok, hibasak } = S.kmSorokBeolvas(e.sorok);
+    return M.kmoraPanel(S.kmEllenorzes({ sorok, hirdetett: szam(e.hirdetett), ma }), { hibasak });
   },
   muszaki: (adat, e) => {
     if (ures(e, ['elsoEv', 'lejarat', 'vizsga']) && e.uj !== true) return mintaval('muszaki', adat, e);

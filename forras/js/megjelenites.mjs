@@ -739,3 +739,34 @@ export function gyorshajtasPanel(adat, r) {
   h += megjegyzes('A kamerás mérésnél a bírságot az autó üzemben tartója kapja (objektív felelősség). Pontot csak akkor jegyeznek be, ha a járművezetőt is azonosítják, például ha a rendőr a helyszínen megállít.');
   return jelekkel(h);
 }
+
+/* ---------- Km-óra ellenőrző ---------- */
+export function kmoraPanel(r, { hibasak = [] } = {}) {
+  if (r.hiba) return hianyPanel(r.hiba);
+  const km = (n) => `${fmt(Math.round(n))} km`;
+  const cim = { visszatekert: 'Visszatekert km-óra gyanúja', gyanus: 'Gyanúsan kevés a hirdetett km', rendben: 'Az óraállások következetesek' }[r.itelet];
+  const mondat = r.itelet === 'visszatekert'
+    ? (r.visszaesesek.length
+      ? `Az óraállás ${r.visszaesesek.length === 1 ? 'egyszer' : `${r.visszaesesek.length}-szer`} visszaesett a rögzített adatok között. Ilyen rendesen nem fordulhat elő, ezért kérdezz rá, vagy keress másik autót.`
+      : `A hirdetett ${km(r.hirdetett)} kevesebb, mint a legutóbb hivatalosan rögzített ${km(r.max)}.`)
+    : r.itelet === 'gyanus'
+      ? `Az eddigi évi átlag alapján mára nagyjából ${km(r.becsult)} lehet az autóban, a hirdetett ${km(r.hirdetett)} ennél ${km(r.elteresBecsulttol)} kevesebb. Lehet, hogy az autót az utóbbi időben keveset használták, de érdemes rákérdezni és szervizszámlát kérni.`
+      : `Nem találtunk visszaesést${r.hirdetett ? ', és a hirdetett km is illik az eddigi használathoz' : ''}.`;
+  let h = `<div class="vegosszeg km-itelet ${r.itelet}"><span class="mi">${cim}</span><p class="megj">${mondat}</p></div>`;
+  h += '<ul class="tetelek">';
+  if (r.eviAtlag != null) h += tetel('Évi átlag a rögzített adatok szerint', km(r.eviAtlag), { al: `${r.elso.datum.slice(0, 4)} és ${r.sorok.find((x) => x.km === r.max).datum.slice(0, 4)} között` });
+  h += tetel('Legnagyobb rögzített óraállás', km(r.max));
+  if (r.becsult != null && r.ota > 0.2) h += tetel('Mára becsült óraállás', km(r.becsult), { al: 'az évi átlaggal továbbszámolva' });
+  if (r.hirdetett) h += tetel('A hirdetett óraállás', km(r.hirdetett), { cls: 'kiemelt-sor' });
+  h += '</ul>';
+  h += `<h3 class="panel-cim">A bejegyzések időrendben</h3><div class="tabla-tarto"><table class="tabla kompakt"><thead><tr><th>Dátum</th><th>Óraállás</th><th>Változás</th></tr></thead><tbody>${r.sorok.map((x, i) => {
+    const elozo = r.sorok[i - 1];
+    const d = elozo ? x.km - elozo.km : null;
+    return `<tr${d != null && d < 0 ? ' class="km-vissza"' : ''}><td>${datumHu(x.datum)}</td><td>${km(x.km)}</td><td>${d == null ? '' : d < 0 ? `<strong>−${fmt(-d)} km</strong>` : `+${fmt(d)} km`}</td></tr>`;
+  }).join('')}</tbody></table></div>`;
+  if (r.ota > 2.2) h += megjegyzes(`A legutóbbi bejegyzés ${datumNapon(r.utolso.datum)} készült, azóta több mint két év telt el. A műszaki vizsgán rögzítik az óraállást, és régebbi autónál kétévente kell vizsgáztatni, ezért kérdezd meg, miért nincs újabb. A mára becsült érték ilyenkor csak durva becslés.`);
+  if (r.hezagok.length) h += megjegyzes(`${r.hezagok.map((x) => `${datumHu(x.tol.datum)} és ${datumHu(x.ig.datum)} között`).join(', ')} nincs bejegyzés, ez több mint három év. Ilyenkor kérdezd meg, hol volt az autó.`);
+  if (hibasak.length) h += megjegyzes(`A(z) ${hibasak.join(', ')}. sorban nem találtunk dátumot és óraállást, ezeket kihagytuk.`);
+  h += megjegyzes('A JSZP csak a Magyarországon rögzített óraállásokat ismeri. Behozott autónál a külföldi évekre egy külföldi előélet-jelentés ad választ.');
+  return h;
+}

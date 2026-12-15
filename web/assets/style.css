@@ -759,3 +759,14 @@ table.kompakt tr.kiemelt-sor th { color: var(--tinta); }
 .stat-kizar { background: var(--lap); border: 1px solid var(--vonal); border-radius: 10px; padding: 14px 16px; margin: 18px 0; }
 .stat-kizar .sugo { display: block; margin: 8px 0 0; }
 .stat-kizar [data-stat-kizar-szoveg] { font-weight: 600; color: var(--tinta); }
+
+/* Km-óra ellenőrző: az ítélet szövegként is kimondja az állapotot, a szín csak kiegészítés */
+.km-itelet .mi { font-family: var(--cim); font-weight: 700; font-size: clamp(26px, 3.2vw, 36px); line-height: 1.15; color: var(--tinta); }
+.km-itelet { border-left: 6px solid var(--gilos); padding-left: 16px; }
+.km-itelet.visszatekert { border-left-color: var(--pecset); }
+.km-itelet.gyanus { border-left-color: var(--sor-a); }
+.km-itelet.visszatekert .mi { color: var(--pecset); }
+.tabla tr.km-vissza td { color: var(--pecset); }
+.kmora-mezo { width: 100%; min-height: 9em; font: inherit; font-variant-numeric: tabular-nums; padding: 10px 12px; border: 1px solid var(--vonal2); border-radius: 6px; background: var(--lap); color: var(--tinta); }
+.elotte-doboz { border: 1px solid var(--vonal2); border-radius: 10px; padding: 16px 18px; margin: 24px 0; background: var(--lap); }
+.elotte-doboz h2 { margin-top: 0; }

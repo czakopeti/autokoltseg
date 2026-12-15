@@ -47,6 +47,7 @@ export const FOOLDAL_KARTYAK = {
   'gepjarmuado-kalkulator/': [(c) => `Mennyit fizetsz ${c.jovo ? `${M.rag(c.aktualis, 'ban', 'ben')} és ${M.rag(c.jovo, 'ban', 'ben')}` : M.rag(c.aktualis, 'ban', 'ben')}, és mikor vagy mentes.`, 'Kiszámolom'],
   'autofenntartas-kalkulator/': [() => 'Mennyibe kerül havonta a saját autód, ha mindent beleszámolsz: üzemanyag, értékvesztés, biztosítás, szerviz, adó.', 'Kiszámolom'],
   'kotelezo-biztositas-valtas/': [() => 'Meddig mondhatod fel a kötelezőt, mikor jön a díjértesítő, és melyik bonus-malus osztályba kerülsz jövőre.', 'Kiszámolom'],
+  'auto-eloelet-lekerdezes/': [() => 'Nézd meg ingyen, visszatekerték-e a km-órát: JSZP-útmutató és ellenőrző a rögzített óraállásokból.', 'Ellenőrzöm'],
   'fedezetlensegi-dij-kalkulator/': [() => 'Mennyit kell fizetned, ha egy ideig nem volt kötelező biztosításod. Évenként szétbontva, a teljes díjtáblával.', 'Kiszámolom'],
   'muszaki-vizsga-kalkulator/': [() => 'Mennyi a hatósági díj, és meddig lesz érvényes az új műszaki. Emlékeztetőt is kérhetsz a naptáradba.', 'Kiszámolom'],
   'autopalya-matrica-kalkulator/': [() => 'Éves, vármegyei vagy alkalmi: melyik a legolcsóbb annak, ahogy te autózol.', 'Kiszámolom'],
@@ -297,6 +298,7 @@ ${sz.tabla.map((s, i) => `<tr><td>${S.REGADO_SOR_NEV[i]}</td>${s.map((x) => `<td
 <div class="tabla-tarto"><table class="tabla"><thead><tr><th>Az autó kora</th><th>Csökkentés</th><th style="text-align:left;padding-left:28px">Az autó kora</th><th>Csökkentés</th></tr></thead><tbody>
 ${kcsSorok.slice(0, fel).map((a, i) => { const b = kcsSorok[fel + i]; return `<tr><td>${a[0]}</td><td>${a[1]}</td><td style="text-align:left;padding-left:28px">${b ? b[0] : ''}</td><td>${b ? b[1] : ''}</td></tr>`; }).join('')}
 </tbody><caption>Az első forgalomba helyezéstől számítva; minden megkezdett hónap egésznek számít.</caption></table></div>
+${elotteDoboz(L)}
 <h2>Gyakori kérdések</h2>
 ${gyik(kerdesek)}
 <h2>Források</h2>
@@ -921,6 +923,7 @@ ${sor('', jelolo('eredetiseg', 'Az eredetiségvizsgálat megtörtént'))}
 <li>Készpénzes fizetésnél az eladó a szerződés aláírásával igazolja, hogy megkapta a pénzt. Nagyobb összegnél biztonságosabb az átutalás.</li>
 <li>Ez egy általános minta. Hitelből vett vagy nagy értékű autónál, illetve cégek között kérj ügyvédi ellenjegyzést.</li>
 </ul>
+${elotteDoboz(L)}
 <h2>Gyakori kérdések</h2>
 ${gyik(kerdesek)}
 <h2>Források</h2>
@@ -2184,3 +2187,73 @@ export function statOldal(k) {
 <script type="application/json" id="stat-nevek">${JSON.stringify(nevek)}</script>`;
   return oldal(k, { cim: 'Használati statisztika', leiras, ut, tartalom, indexelheto: false });
 }
+
+/* ======================= AUTÓ ELŐÉLETE: JSZP-ÚTMUTATÓ ÉS KM-ÓRA ELLENŐRZŐ ======================= */
+export const ELOELET_UT = 'auto-eloelet-lekerdezes/';
+const ELOELET_FORRASOK = [
+  { nev: 'magyarorszag.hu: Adatigénylés a Jármű Szolgáltatási Platformon (hivatalos ügyleírás)', url: 'https://magyarorszag.hu/szuf_ugyleiras?_n=%2Cadatigenyles_a_jarmu_szolgaltatasi_platformon&id=37a0cfef-a962-4e02-80d8-4671b80e8c73' },
+  { nev: 'A JSZP indítása (DÁP vagy Ügyfélkapu+ belépéssel)', url: 'https://magyarorszag.hu/jszp_szuf' },
+  { nev: 'police.hu: közérdekből nyilvános körözési adatbázis (lopott járművek)', url: 'https://www.police.hu/hu/koral' },
+  { nev: '1999. évi LXXXIV. törvény a közúti közlekedési nyilvántartásról', url: 'https://njt.jog.gov.hu/jogszabaly/1999-84-00-00' },
+];
+export function eloeletOldal(k) {
+  const ut = ELOELET_UT;
+  const kerdesek = [
+    { k: 'Le lehet kérdezni ingyen egy autó előéletét?', v: ['Igen. A Jármű Szolgáltatási Platformon (JSZP) bármelyik magyar rendszámos autó nyilvántartott adatait ingyen lekérheted: a rögzített km-óra állásokat, a műszaki vizsgákat, az eredetiségvizsgálat fotóit és a 2019 óta bejelentett károkat. A belépéshez DÁP vagy Ügyfélkapu+ kell.'] },
+    { k: 'Kell hozzá Ügyfélkapu?', v: ['Igen, de már a kétlépcsős változat: DÁP (Digitális Állampolgárság alkalmazás) vagy Ügyfélkapu+. A régi, csak jelszavas Ügyfélkapu 2025 januárjában megszűnt.'] },
+    { k: 'Megmutatja a JSZP, ki volt a tulajdonos?', v: ['Nem. A tulajdonos és az üzemben tartó adatai a JSZP-n nem ismerhetők meg, és az ideiglenes rendszámok adatai sem.'] },
+    { k: 'Miért nem elég a JSZP egy behozott autónál?', v: ['Mert csak a Magyarországon rögzített adatokat ismeri. A km-órát jellemzően a magyarországi forgalomba helyezés előtt tekerik vissza, így a JSZP-be már az alacsonyabb érték kerül. Ilyenkor a külföldi évekre egy külföldi előélet-jelentés (fizetős) vagy a korábbi szervizszámlák adnak választ.'] },
+    { k: 'Honnan tudom, hogy visszatekerték-e a km-órát?', v: ['Ha a rögzített óraállások között valahol visszaesés van, vagy a hirdetett km kevesebb a legutóbb hivatalosan rögzítettnél, az biztos jel. Ha a hirdetett km csak jóval kevesebb, mint amennyit az autó az eddigi évi átlaga alapján mára futhatott, az gyanús, de lehet magyarázata is. A fenti ellenőrző mindhármat kiszámolja a JSZP-ből bemásolt adatokból.'] },
+    { k: 'Mit nézzek még meg vétel előtt?', v: ['Hogy nem körözött-e az autó (a rendőrség nyilvános körözési adatbázisában belépés nélkül megnézheted), a szervizkönyvet és a számlákat, és vitesd el egy független átvizsgálásra. Az adásvételhez és az átíráshoz szükséges költségeket az átírás kalkulátorban számolhatod ki.'] },
+  ];
+  const leiras = 'Autó előélet lekérdezés ingyen a JSZP-n, lépésről lépésre, és km-óra ellenőrző: másold be a rögzített óraállásokat, és megmutatjuk, visszatekerték-e.';
+  const tartalom = (L) => `
+${oldalfej(L, { morzsa: ['Autó előélete'], cim: 'Visszatekerték a km-órát? Nézd meg ingyen, mielőtt megveszed', valasz: 'A magyar rendszámos autók rögzített km-óra állásait, műszaki vizsgáit és 2019 óta bejelentett kárait a Jármű Szolgáltatási Platformon (JSZP) ingyen lekérheted. Másold be ide az óraállásokat, és megmutatjuk, stimmelnek-e a hirdetett kilométerrel.' })}
+<div class="keret asztal">
+${forgalmi({ kalk: 'kmora', cim: 'Km-óra ellenőrző', tartalom: `
+${sor('', `<label for="sorok">A JSZP-ből bemásolt óraállások</label><textarea id="sorok" name="sorok" class="kmora-mezo" rows="7" placeholder="${'2019.03.12  86 420 km\n2021.03.09  118 900 km\n2023.03.15  151 300 km'}"></textarea><span class="sugo">Soronként egy dátum és egy km-érték. A JSZP-ből letöltött PDF-ből vagy a képernyőről is másolhatod, a sorrend nem számít.</span>`)}
+${sor('', szamMezo({ id: 'hirdetett', cim: 'A hirdetésben szereplő km', me: 'km', placeholder: 'pl. 165 000', min: 0, sugo: 'Ha megadod, azt is megnézzük, illik-e az eddigi használathoz.' }))}` })}
+${elszamolas(k, M.uresPanel('Másold be legalább két óraállást dátummal.'))}
+</div>
+<div class="keret"><article class="cikk">
+<h2>Így kérdezd le ingyen a JSZP-n</h2>
+<ol>
+<li><strong>Nyisd meg az ügyleírást.</strong> A magyarorszag.hu keresőjébe írd be: <em>Adatigénylés a Jármű Szolgáltatási Platformon</em>, vagy kattints a <a href="${ELOELET_FORRASOK[0].url}" rel="noopener">hivatalos ügyleírásra</a>, és indítsd el az ügyintézést.</li>
+<li><strong>Lépj be DÁP-pal vagy Ügyfélkapu+-szal.</strong> A DÁP-nál a telefonodon lévő Digitális Állampolgár alkalmazással olvasod be a QR-kódot, az Ügyfélkapu+-nál a jelszó mellé egy egyszer használatos kód kell.</li>
+<li><strong>Írd be a rendszámot, és válaszd ki, mit kérsz.</strong> A futásteljesítmény, a műszaki adatok, a kártörténet és a fényképek külön adatcsoportként kérhetők. Vétel előtt mindet érdemes.</li>
+<li><strong>Mentsd el az eredményt, és másold be ide az óraállásokat.</strong> A JSZP időrendben, grafikonon is mutatja őket, a fenti ellenőrző pedig kiszámolja, stimmelnek-e a hirdetett kilométerrel.</li>
+</ol>
+<h2>Mit mutat meg, és mit nem?</h2>
+<div class="tabla-tarto"><table class="tabla"><thead><tr><th>Adat</th><th>A JSZP-n</th></tr></thead><tbody>
+<tr><td>A forgalmi engedélyben szereplő műszaki adatok</td><td>igen</td></tr>
+<tr><td>Km-óra állások a rögzítés napjával (műszaki vizsga, eredetiségvizsgálat)</td><td>igen</td></tr>
+<tr><td>Az eredetiségvizsgálat fotói</td><td>igen</td></tr>
+<tr><td>Forgalomból kivonás, érvényes forgalmazási korlátozás</td><td>igen</td></tr>
+<tr><td>Kötelező biztosítás és bejelentett károk</td><td>igen, 2019. január 1-jétől</td></tr>
+<tr><td>A tulajdonos vagy az üzemben tartó</td><td>nem</td></tr>
+<tr><td>Ideiglenes rendszám adatai</td><td>nem</td></tr>
+<tr><td>Külföldi előélet (behozott autónál a behozatal előtti évek)</td><td>nem</td></tr>
+</tbody><caption>A magyar rendszámos autók nyilvántartott adatai, díjmentesen.</caption></table></div>
+<h2>Ha a JSZP nem elég</h2>
+<ul>
+<li><strong>Behozott autónál</strong> a külföldi évekről a JSZP semmit nem tud. Erre fizetős, külföldi adatbázisokból dolgozó előélet-jelentések vannak, és érdemes a korábbi szervizszámlákat is elkérni.</li>
+<li><strong>Lopott-e az autó:</strong> a rendőrség <a href="${ELOELET_FORRASOK[2].url}" rel="noopener">nyilvános körözési adatbázisában</a> belépés nélkül rákereshetsz.</li>
+<li><strong>Műszaki állapot:</strong> amit papíron nem látsz, azt egy független átvizsgálás megmutatja, mielőtt fizetsz.</li>
+</ul>
+<p>Ha megvan az autó, az <a href="${L.l('atirasi-illetek-kalkulator/')}">átírás kalkulátorban</a> kiszámolhatod a teljes átírási költséget, az <a href="${L.l('adasveteli-szerzodes-minta/')}">adásvételi szerződést</a> pedig itt kitöltheted.</p>
+<h2>Gyakori kérdések</h2>
+${gyik(kerdesek)}
+<h2>Források</h2>
+${forrasLista(ELOELET_FORRASOK)}
+${tovabb(L, ut)}
+</article></div>`;
+  return oldal(k, {
+    cim: 'Autó előélet lekérdezés ingyen: JSZP-útmutató és km-óra ellenőrző',
+    leiras, ut, tartalom,
+    adatJson: {},
+    jsonld: [alkalmazasLd(k.cfg, 'Km-óra ellenőrző', ut, leiras), gyikLd(kerdesek), morzsaLd(k.cfg, [{ nev: 'Autó előélete', ut }])],
+  });
+}
+
+/** Rövid doboz az átírás és az adásvétel oldalra: mielőtt megveszed, nézd meg az előéletét */
+export const elotteDoboz = (L) => `<aside class="elotte-doboz"><h2>Mielőtt megveszed</h2><p>Nézd meg ingyen az autó rögzített km-óra állásait és kárait a JSZP-n, és ellenőrizd, nem tekerték-e vissza az órát. <a href="${L.l(ELOELET_UT)}">Így csináld, és itt ellenőrizheted</a>.</p></aside>`;
