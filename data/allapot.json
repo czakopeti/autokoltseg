@@ -1,5 +1,5 @@
 {
-  "utolso_ellenorzes": "2026-12-16T01:30",
+  "utolso_ellenorzes": "2026-12-16T16:28",
   "uzemanyag": {
     "ok": true,
     "uzenet": "legfrissebb: 2026. december"
@@ -8,8 +8,6 @@
     "ok": true,
     "uzenet": "ismert évek: 2026, 2027"
   },
-  "figyelmeztetesek": [
-    "A NAV 2027. évi cégautóadó-táblázata eltér a tárolttól. Lehet, hogy új teljesítménysávok jöttek (lásd karbantartas.json: cegautoado-2027-javaslat). Kézzel kell frissíteni a data/tetelek.json-t és a sávokat."
-  ],
-  "utolso_futas": "2026-12-16T01:30"
+  "figyelmeztetesek": [],
+  "utolso_futas": "2026-12-16T16:28"
 }
