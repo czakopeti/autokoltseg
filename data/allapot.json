@@ -1,13 +1,17 @@
 {
   "utolso_ellenorzes": "2026-12-31T13:27",
   "uzemanyag": {
-    "ok": true,
-    "uzenet": "legfrissebb: 2026. december"
+    "ok": false,
+    "uzenet": "az ellenőrzés hibát jelzett, a korábbi adat érvényes"
   },
   "tetelek": {
-    "ok": true,
-    "uzenet": "ismert évek: 2026, 2027"
+    "ok": false,
+    "uzenet": "az ellenőrzés hibát jelzett, a korábbi adat érvényes"
   },
-  "figyelmeztetesek": [],
-  "utolso_futas": "2026-12-31T13:27"
+  "figyelmeztetesek": [
+    "Üzemanyagár: Nem található az üzemanyagár-táblázat (benzin és gázolaj oszloppal).",
+    "Adótételek: Az oldalon nem szerepel a(z) 2028. év.",
+    "Hiányzik a(z) 2027. januári NAV-üzemanyagár."
+  ],
+  "utolso_futas": "2027-01-02T12:35"
 }
