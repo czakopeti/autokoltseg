@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as S from '../forras/js/szamitas.mjs';
-import { betoltAdat } from '../forras/adat.mjs';
+import { betoltAdat, maBudapest } from '../forras/adat.mjs';
 import { feltevesek } from '../forras/oldalak.mjs';
 
 const adat = betoltAdat();
@@ -58,7 +58,11 @@ test('cégautós példa: három futás, a fordulópont tényleg fordulópont, a 
 test('példatáblák az oldalakon: a GYIK és a táblázat ugyanazt mondja', () => {
   const fh = readFileSync(new URL('../web/autofenntartas-kalkulator/index.html', import.meta.url), 'utf8');
   assert.match(fh, /id="havi-koltseg"/);
-  for (const x of S.fenntartasPeldak(adat, { ev, f })) {
+  // Az oldal a naptári év gépjárműadó-tételeivel számol (januárban a NAV-ár még a tavalyi decemberi), ugyanúgy, mint az epit.mjs.
+  const ismert = Object.keys(adat.tetelek.gepjarmuado).map(Number).sort();
+  const maEv = Number(maBudapest().slice(0, 4));
+  const oldalEv = adat.tetelek.gepjarmuado[maEv] ? maEv : ismert.filter((e) => e <= maEv).pop() ?? ismert[0];
+  for (const x of S.fenntartasPeldak(adat, { ev: oldalEv, f })) {
     const ft = new Intl.NumberFormat('hu-HU').format(Math.round(x.havi / 100) * 100).replace(/\s/g, ' ');
     assert.ok(fh.replace(/ | /g, ' ').includes(ft), `hiányzik a havi összeg: ${x.id} ${ft}`);
   }

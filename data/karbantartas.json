@@ -8,7 +8,7 @@
       "hol": "data/szabalyok.json → fenntartas_peldak.kgfb_atlag (ft, idoszak, forras, kozzeteve)",
       "forras": "https://statisztika.mnb.hu/",
       "hogyan": "Az MNB negyedévente közli a normál használatú egyedi személyautók kgfb-átlagdíját (KGFB-index infografika, a negyedév után kb. két hónappal). Írd át a legfrissebbre a forrás URL-jével és az időszakkal; a táblázat magától frissül.",
-      "utoljara": "2026-11-18"
+      "utoljara": "2027-01-02"
     },
     {
       "id": "matrica-dijak",
@@ -53,7 +53,7 @@
       "hol": "data/szabalyok.json → phev.budapest_ingyenes_parkolas_vege; a plug-in hibrid oldal szövegei",
       "forras": "https://budapest.hu/",
       "hogyan": "Októberben egy kedvezményes javaslat nem ment át, csak tanulmány készül. Ha decemberig mégis döntenek, módosítsd a szöveget.",
-      "utoljara": null
+      "utoljara": "2027-01-02"
     },
     {
       "id": "phev-multido",

@@ -152,11 +152,12 @@
   "fenntartas_peldak": {
     "leiras": "A fenntartási kalkulátor oldalán a „Mennyibe kerül havonta egy autó?” táblázat négy példaautója. A kötelező biztosítás az MNB országos átlaga; a szerviz (benne a kisebb javítások tartaléka) és a gumi saját feltevés (az oldalon így jelölve); az üzemanyag a NAV havi ára, a gépjárműadó a törvény, az értékvesztés a maradvany blokk szerint számolódik.",
     "kgfb_atlag": {
-      "ft": 55521,
-      "idoszak": "2026. II. negyedév",
+      "ft": 55039,
+      "idoszak": "2026. III. negyedév",
       "leiras": "Normál használatú egyedi személyautók kötelező felelősségbiztosításának átlagos éves díja (MNB KGFB-index)",
-      "forras": "https://statisztika.mnb.hu/sw/static/file/kgfb_index_infografika_2026q2.pdf",
-      "kozzeteve": "2026-09-04"
+      "forras": "https://statisztika.mnb.hu/publikacios-temak/felugyeleti-statisztikak/biztositasi-piaci-szervezetek/mnb-kotelezo-gepjarmu-felelossegbiztositas-index",
+      "hirforras": "https://www.portfolio.hu/uzlet/20261204/van-az-mnb-nek-egy-oromhire-a-magyar-autosok-szamara-881298",
+      "kozzeteve": "2026-12-04"
     },
     "autok": [
       {
@@ -292,6 +293,11 @@
         "nev": "Economx: rendszámcsere a plug-in hibrideken, 2027-től Budapesten sincs ingyenes parkolás",
         "url": "https://www.economx.hu/belfold/2026/03/16/rendszamtabla-csere-plug-in-hibrid-825516/",
         "idoszak": "2026. március 16."
+      },
+      {
+        "nev": "444: a Fővárosi Közgyűlés decemberben sem tartotta meg a díjmentes parkolást",
+        "url": "https://444.hu/2026/12/22/az-ingyen-parkolo-villanyauto-mint-a-budapesti-proletarok-biciklije-reakcio-egy-rakas-olvasoi-levelre",
+        "idoszak": "2026. december 22."
       },
       {
         "nev": "Ayvens: adóemelések és szabályozási változások 2026-tól",
